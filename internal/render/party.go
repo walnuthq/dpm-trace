@@ -146,7 +146,8 @@ func BuildPartyAliases(trace *model.Trace) map[string]string {
 func collectPartyIDs(value any, parties map[string]bool) {
 	switch v := value.(type) {
 	case string:
-		if _, _, ok := SplitPartyID(v); ok {
+		// Skip names with a space: that is Text embedding a party id, not a party.
+		if name, _, ok := SplitPartyID(v); ok && !strings.ContainsAny(name, " ") {
 			parties[v] = true
 		}
 	case []any:
