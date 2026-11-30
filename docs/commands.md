@@ -144,6 +144,11 @@ A created contract's id is local: the ledger assigns the real one at commit, so
 it cannot be looked up. `dpm trace open prepared.json` reopens it later, and
 `--visualize` steps through it.
 
+When the participant rejects the command, `prepare` prints the same summary as
+a rejected `submit`, headed `✗ preparation failed`, and exits 1. `--export`
+then writes the rejection body instead of a prepared artifact, and the source
+flags map a failed assertion to its Daml line.
+
 ## submit
 
 Submit a command and print the update id it produced, so there is something to
@@ -171,11 +176,9 @@ else. `--export` writes the raw response, the submission's own JSON rather than
 a trace artifact, which is how a failure gets captured for `--completion-file`
 later.
 
-`prepare` and `submit` take the same command flags but not the same options.
-The flags that render a rejection — `-v`/`--verbose` (also spelled `--full`),
-`--allow-fail`, `--log-file`, `--color` and the source diagnostics — belong to
-`submit`, since `prepare` never produces a completion. Each command rejects
-what the other owns rather than accepting and ignoring it.
+`prepare` and `submit` take the same command flags and the same flags that
+render a rejection: `-v`/`--verbose` (also spelled `--full`), `--log-file`,
+`--color` and the source diagnostics. Only `submit` takes `--allow-fail`.
 
 Both take `--synchronizer-id` to pick the synchronizer to submit or prepare
 against. Given one the participant cannot reach, it says so:
@@ -217,11 +220,11 @@ is nothing to find. Capture the submission response and use `--completion-file`.
 | After sequencing | contention over the same contract (`LOCAL_VERDICT_LOCKED_CONTRACTS`), a contract archived by a concurrent transaction, a mediator timeout | yes | yes |
 
 `--completion-file` therefore works for every rejection, which is why the
-failure summary `submit` prints suggests it:
+failure summary `submit` and `prepare` print suggests it:
 
 ```
   Next
-    dpm trace compare --prepared <prepared.json> --completion-file failure.json
+    dpm trace --completion-file failure.json
 ```
 
 That is the line when `--export failure.json` was given. Without `--export`

@@ -90,7 +90,7 @@ func (c *Client) SubmitAndWait(request map[string]any) (ok bool, response *model
 	if err == nil {
 		return true, response, url, nil
 	}
-	if body := errorBody(err); body != nil {
+	if body := ErrorBody(err); body != nil {
 		return false, body, url, nil
 	}
 	return false, nil, url, err

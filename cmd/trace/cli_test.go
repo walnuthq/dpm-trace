@@ -552,17 +552,15 @@ func TestSubmitExportWritesTheResponse(t *testing.T) {
 // accepts exactly what its own help lists -- the parser derives its set from
 // that listing, and this pins both ends of it.
 func TestSubmissionFlagsMatchEachCommand(t *testing.T) {
-	submitOnly := []string{
-		"--allow-fail", "--full", "-v", "--verbose", "--log-file", "--color",
-		"--daml-yaml", "--dar", "--damlc", "--debug-info", "--source-root",
-		"--max-source-locations",
-	}
+	submitOnly := []string{"--allow-fail"}
 	shared := []string{
 		"--submitter", "--act-as", "--read-as", "--party", "--token",
 		"--token-file", "--config", "--template", "--contract-id", "--choice",
 		"--arg", "--args-json", "--args-file", "--commands", "--command-json",
 		"--command-id", "--user-id", "--export", "--out", "--print-json",
-		"--synchronizer-id",
+		"--synchronizer-id", "--full", "-v", "--verbose", "--log-file", "--color",
+		"--daml-yaml", "--dar", "--damlc", "--debug-info", "--source-root",
+		"--max-source-locations",
 	}
 	// Neither command reads these: submitting through Scan is not a thing, and
 	// submit-and-wait already waits.

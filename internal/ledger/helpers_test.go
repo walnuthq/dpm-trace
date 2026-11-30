@@ -57,11 +57,11 @@ func TestHTTPErrorText(t *testing.T) {
 		}
 	}
 
-	if got := errorBody(err); got == nil {
-		t.Error("errorBody dropped the decoded body")
+	if got := ErrorBody(err); got == nil {
+		t.Error("ErrorBody dropped the decoded body")
 	}
-	if got := errorBody(os.ErrNotExist); got != nil {
-		t.Errorf("errorBody on a non-HTTP error = %v, want nil", got)
+	if got := ErrorBody(os.ErrNotExist); got != nil {
+		t.Errorf("ErrorBody on a non-HTTP error = %v, want nil", got)
 	}
 }
 

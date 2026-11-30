@@ -198,28 +198,29 @@ var outputFlags = []flagDoc{
 	{"-h, --help", "Show this help."},
 }
 
-// prepareFlags and submitFlags share a parser but not a purpose: prepare stops
-// before committing, so the flags that render a rejection do nothing for it,
-// and only prepare chooses a synchronizer.
+// rejectionFlags render a rejected prepare or submit.
+var rejectionFlags = []flagDoc{
+	{"-v, --verbose", "Render the whole completion instead of the failure summary. Alias of --full."},
+	{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
+	{"--dar PATH", "Local DAR, verified with damlc inspect. Repeatable."},
+	{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to dpm."},
+	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--source-root PATH", "Local Daml source root for diagnostics. Repeatable."},
+	{"--log-file PATH", "Operator log to correlate with the completion. Repeatable."},
+	{"--max-source-locations N", "Maximum diagnostics to resolve. Defaults to 5."},
+	{"--color MODE", "auto, always or never. Defaults to auto."},
+}
+
 var prepareFlags = concatFlags(connectionFlags,
 	[]flagDoc{{"--synchronizer-id ID", "Synchronizer to prepare against."}},
-	commandFlags, outputFlags)
+	commandFlags, rejectionFlags, outputFlags)
 
+// Only submit has --allow-fail: a prepare that fails is never what a script wants.
 var submitFlags = concatFlags(connectionFlags,
 	[]flagDoc{{"--synchronizer-id ID", "Synchronizer to submit to."}},
 	commandFlags,
-	[]flagDoc{
-		{"--allow-fail", "Exit 0 when the submission is rejected."},
-		{"-v, --verbose", "Render the whole completion instead of the failure summary. Alias of --full."},
-		{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
-		{"--dar PATH", "Local DAR, verified with damlc inspect. Repeatable."},
-		{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to dpm."},
-		{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
-		{"--source-root PATH", "Local Daml source root for diagnostics. Repeatable."},
-		{"--log-file PATH", "Operator log to correlate with the completion. Repeatable."},
-		{"--max-source-locations N", "Maximum diagnostics to resolve. Defaults to 5."},
-		{"--color MODE", "auto, always or never. Defaults to auto."},
-	}, outputFlags)
+	[]flagDoc{{"--allow-fail", "Exit 0 when the submission is rejected."}},
+	rejectionFlags, outputFlags)
 
 func concatFlags(groups ...[]flagDoc) []flagDoc {
 	var all []flagDoc

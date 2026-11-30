@@ -120,3 +120,14 @@ func TestNewPreparedArtifact(t *testing.T) {
 		}
 	}
 }
+
+// A non-JSON HTTP error is wrapped as {status, error}; both must reach the view.
+func TestStatusFieldsReadsAWrappedHTTPError(t *testing.T) {
+	raw := NewObject()
+	raw.Set("status", 401)
+	raw.Set("error", "Unauthorized")
+	code, message := (&Completion{Raw: raw}).StatusFields()
+	if toString(code) != "HTTP 401" || toString(message) != "Unauthorized" {
+		t.Errorf("StatusFields = %v, %v; want HTTP 401, Unauthorized", code, message)
+	}
+}

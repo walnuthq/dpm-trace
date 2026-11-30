@@ -255,6 +255,74 @@ func TestPrepareExportsAnArtifact(t *testing.T) {
 	}
 }
 
+// A rejected prepare renders like a rejected submit: the summary, the source
+// line from --daml-yaml, and the body exported for --completion-file.
+func TestPrepareRejectionRendersLikeSubmit(t *testing.T) {
+	stub := newStubLedger(t, map[string]func(http.ResponseWriter, *http.Request){
+		ledger.InteractiveSubmissionPath: func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"code":"DAML_FAILURE","cause":"Interpretation error: Error: User failure: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed (error category 9): Insufficient balance"}`))
+		},
+	})
+	dir := t.TempDir()
+	exported := filepath.Join(dir, "rejection.json")
+	if err := os.WriteFile(filepath.Join(dir, "daml.yaml"), []byte("sdk-version: 3.7.1\nname: asset\nsource: daml\nversion: 1.0.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "daml"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "daml", "Asset.daml"), []byte("module Asset where\n\nf = assertMsg \"Insufficient balance\" True\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, stderr, code := capture(t, func() int {
+		return runPrepare([]string{
+			"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			"--commands", writeCommandFile(t, dir),
+			"--daml-yaml", filepath.Join(dir, "daml.yaml"),
+			"--export", exported, "--color", "never",
+		})
+	})
+	if code != 1 {
+		t.Errorf("exit %d, want 1 for a rejection", code)
+	}
+	for _, want := range []string{
+		"preparation failed", "DAML_FAILURE",
+		"exercise", "Withdraw",
+		"Asset.daml:3  in choice Asset:Asset.Withdraw",
+		"dpm trace --completion-file " + exported,
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("missing %q in:\n%s\nstderr: %s", want, stdout, stderr)
+		}
+	}
+	for _, unwanted := range []string{"&{", "--prepared"} {
+		if strings.Contains(stdout, unwanted) {
+			t.Errorf("unexpected %q in:\n%s", unwanted, stdout)
+		}
+	}
+	data, err := os.ReadFile(exported)
+	if err != nil {
+		t.Fatalf("rejection not exported: %v", err)
+	}
+	if !strings.Contains(string(data), "DAML_FAILURE") {
+		t.Errorf("exported %s, want the rejection body", data)
+	}
+}
+
+// writeCommandFile writes a --commands file, which decodes to *model.Object
+// rather than the map flag-built commands use.
+func writeCommandFile(t *testing.T, dir string) string {
+	t.Helper()
+	path := filepath.Join(dir, "commands.json")
+	body := `[{"ExerciseCommand":{"templateId":"#asset:Asset:Asset","contractId":"00abc","choice":"Withdraw","choiceArgument":{"amount":"500"}}}]`
+	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 // compare fetches both sides from the participant when given two update ids.
 func TestCompareFetchesBothUpdates(t *testing.T) {
 	stub := newStubLedger(t, map[string]func(http.ResponseWriter, *http.Request){
