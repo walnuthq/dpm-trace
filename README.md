@@ -58,11 +58,12 @@ Optionally, register it as a DPM component so it runs as `dpm trace`:
 dpm trace --help
 ```
 
-Registration requires DPM with a Daml SDK installed. If you have neither:
+Registration requires DPM with a Daml SDK installed; any 3.x SDK works. If
+you have neither:
 
 ```bash
 curl https://get.digitalasset.com/install/install.sh | sh   # installs dpm
-dpm install 3.7.1                                           # installs an SDK
+dpm install latest                                          # installs an SDK
 ```
 
 Otherwise keep using `./dpm-trace`; it is the same binary.
