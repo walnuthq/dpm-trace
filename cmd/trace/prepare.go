@@ -67,7 +67,14 @@ func runPrepare(args []string) int {
 	}
 	response, url, err := ledger.New(opts.ledgerURL, token).Prepare(request)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		// Any HTTP error body renders as a rejection, as in submit; only a
+		// connection failure stays a plain error.
+		body := ledger.ErrorBody(err)
+		if body == nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			return 1
+		}
+		printRejection(opts, request, body, commandID, render.PrepareFailure)
 		return 1
 	}
 

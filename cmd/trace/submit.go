@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/walnuthq/dpm-trace/internal/ledger"
@@ -71,44 +72,8 @@ func runSubmit(args []string) int {
 	}
 
 	if !ok {
-		if code := writeSubmitExport(opts.export, response); code != 0 {
+		if code := printRejection(opts, request, response, commandID, render.SubmitFailure); code != 0 {
 			return code
-		}
-		if opts.printJSON {
-			encoded, encodeErr := model.Encode(response)
-			if encodeErr != nil {
-				fmt.Fprintf(os.Stderr, "error: %v\n", encodeErr)
-				return 1
-			}
-			fmt.Println(string(encoded))
-		} else {
-			completion := &model.Completion{Raw: model.NormalizeCompletion(response)}
-			if completion.String("commandId", "command_id") == "" {
-				completion.Raw.Set("commandId", commandID)
-			}
-			// The index and log matches are built before choosing compact or
-			// full, as run_submit does: --full previously discarded exactly
-			// the diagnostics --daml-yaml and --log-file were asking for.
-			index := source.NewIndex()
-			for _, path := range opts.debugInfo {
-				index.LoadDebugInfo(path)
-			}
-			for _, path := range opts.damlYAML {
-				index.LoadDamlYAML(path)
-			}
-			for _, root := range opts.sourceRoots {
-				index.LoadSourceRoot(root)
-			}
-			for _, path := range opts.dar {
-				index.LoadDARInspect(path, orDefaultString(opts.damlc, "dpm"))
-			}
-			completion.Raw = model.AttachLogMatches(completion.Raw, opts.logFile)
-			color := render.ColorFromMode(opts.colorMode, isTTY())
-			if opts.full {
-				render.CompletionTrace(os.Stdout, completion, color, index, opts.maxSourceLoc)
-			} else {
-				render.SubmitFailure(os.Stdout, completion, request, opts.export, color, index, opts.maxSourceLoc)
-			}
 		}
 		if opts.allowFail {
 			return 0
@@ -141,6 +106,51 @@ func runSubmit(args []string) int {
 		return 1
 	}
 	fmt.Println(updateID)
+	return 0
+}
+
+// printRejection writes the rejection's export and its compact or full view.
+// It returns non-zero only when the export or encoding itself fails.
+func printRejection(opts submissionOpts, request map[string]any, response *model.Object, commandID string, summary func(io.Writer, *model.Completion, map[string]any, string, render.Color, *source.Index, int)) int {
+	if code := writeSubmitExport(opts.export, response); code != 0 {
+		return code
+	}
+	if opts.printJSON {
+		encoded, err := model.Encode(response)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			return 1
+		}
+		fmt.Println(string(encoded))
+		return 0
+	}
+	completion := &model.Completion{Raw: model.NormalizeCompletion(response)}
+	if completion.String("commandId", "command_id") == "" {
+		completion.Raw.Set("commandId", commandID)
+	}
+	// The index and log matches are built before choosing compact or full, as
+	// run_submit does: --full previously discarded exactly the diagnostics
+	// --daml-yaml and --log-file were asking for.
+	index := source.NewIndex()
+	for _, path := range opts.debugInfo {
+		index.LoadDebugInfo(path)
+	}
+	for _, path := range opts.damlYAML {
+		index.LoadDamlYAML(path)
+	}
+	for _, root := range opts.sourceRoots {
+		index.LoadSourceRoot(root)
+	}
+	for _, path := range opts.dar {
+		index.LoadDARInspect(path, orDefaultString(opts.damlc, "dpm"))
+	}
+	completion.Raw = model.AttachLogMatches(completion.Raw, opts.logFile)
+	color := render.ColorFromMode(opts.colorMode, isTTY())
+	if opts.full {
+		render.CompletionTrace(os.Stdout, completion, color, index, opts.maxSourceLoc)
+	} else {
+		summary(os.Stdout, completion, request, opts.export, color, index, opts.maxSourceLoc)
+	}
 	return 0
 }
 

@@ -256,6 +256,15 @@ func pythonRepr(s string) string {
 // has no completion to find, while the captured response exists for every
 // rejection.
 func SubmitFailure(w io.Writer, c *model.Completion, request map[string]any, exportPath string, color Color, index *source.Index, maxSourceLocations int) {
+	rejection(w, "✗ submission failed", c, request, exportPath, color, index, maxSourceLocations)
+}
+
+// PrepareFailure is SubmitFailure for a rejected `dpm trace prepare`.
+func PrepareFailure(w io.Writer, c *model.Completion, request map[string]any, exportPath string, color Color, index *source.Index, maxSourceLocations int) {
+	rejection(w, "✗ preparation failed", c, request, exportPath, color, index, maxSourceLocations)
+}
+
+func rejection(w io.Writer, title string, c *model.Completion, request map[string]any, exportPath string, color Color, index *source.Index, maxSourceLocations int) {
 	statusCode, message := c.StatusFields()
 	commandID := c.String("commandId", "command_id")
 	if commandID == "" {
@@ -267,7 +276,7 @@ func SubmitFailure(w io.Writer, c *model.Completion, request map[string]any, exp
 	if statusText == "" {
 		statusText = "FAILED"
 	}
-	fmt.Fprintf(w, "%s  %s\n", color.Apply("✗ submission failed", "red", "bold"), statusText)
+	fmt.Fprintf(w, "%s  %s\n", color.Apply(title, "red", "bold"), statusText)
 	if messageText := scalarText(message); messageText != "" {
 		fmt.Fprintf(w, "  %s\n", color.Apply(pythonRepr(messageText), "yellow"))
 	}
@@ -347,7 +356,7 @@ func SubmitFailure(w io.Writer, c *model.Completion, request map[string]any, exp
 		fmt.Fprintln(w, "    rerun with --export <file> to capture this rejection, then")
 		exportPath = "<file>"
 	}
-	fmt.Fprintf(w, "    dpm trace compare --prepared <prepared.json> --completion-file %s\n", exportPath)
+	fmt.Fprintf(w, "    dpm trace --completion-file %s\n", exportPath)
 }
 
 // formatCommandSummary renders one submitted command. Ports _format_command_summary.
@@ -361,8 +370,9 @@ func fieldText(value any) string {
 }
 
 func formatCommandSummary(command any) string {
-	obj, ok := command.(map[string]any)
-	if !ok {
+	// --command-file commands arrive as *model.Object, flag-built ones as maps.
+	obj := asFieldMap(command)
+	if obj == nil {
 		return fmt.Sprint(command)
 	}
 	if body, ok := commandBody(obj, "ExerciseCommand", "exerciseCommand"); ok {
@@ -461,8 +471,8 @@ func logMatchedBy(c *model.Completion) string {
 func EntityFromRequest(request map[string]any) (kind, name string) {
 	commands, _ := request["commands"].([]any)
 	for _, command := range commands {
-		obj, ok := command.(map[string]any)
-		if !ok {
+		obj := asFieldMap(command)
+		if obj == nil {
 			continue
 		}
 		body, ok := commandBody(obj, "ExerciseCommand", "exerciseCommand")

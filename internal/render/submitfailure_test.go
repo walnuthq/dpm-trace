@@ -76,11 +76,11 @@ func TestSubmitFailureNextStepReadsTheCapturedRejection(t *testing.T) {
 		want       []string
 	}{
 		{"exported", "failure.json", []string{
-			"dpm trace compare --prepared <prepared.json> --completion-file failure.json",
+			"dpm trace --completion-file failure.json",
 		}},
 		{"not exported", "", []string{
 			"rerun with --export <file>",
-			"dpm trace compare --prepared <prepared.json> --completion-file <file>",
+			"dpm trace --completion-file <file>",
 		}},
 	}
 	for _, tc := range cases {
@@ -94,10 +94,24 @@ func TestSubmitFailureNextStepReadsTheCapturedRejection(t *testing.T) {
 					t.Errorf("missing %q in:\n%s", want, out)
 				}
 			}
-			if strings.Contains(out, "--command-id") {
-				t.Errorf("suggests a --command-id lookup that finds nothing:\n%s", out)
+			// Neither a lookup nor a prepared file exists for a rejection.
+			for _, unwanted := range []string{"--command-id", "--prepared"} {
+				if strings.Contains(out, unwanted) {
+					t.Errorf("unexpected %q in:\n%s", unwanted, out)
+				}
 			}
 		})
+	}
+}
+
+// PrepareFailure differs from SubmitFailure only in naming the step that failed.
+func TestPrepareFailureNamesThePreparation(t *testing.T) {
+	c := loadCompletion(t, "examples/failed-withdraw.completion.json")
+	var buf bytes.Buffer
+	PrepareFailure(&buf, c, nil, "", plain(), source.NewIndex(), 5)
+	out := buf.String()
+	if !strings.Contains(out, "preparation failed") || strings.Contains(out, "submission failed") {
+		t.Errorf("prepare rejection header wrong:\n%s", out)
 	}
 }
 
@@ -122,6 +136,16 @@ func TestFormatCommandSummary(t *testing.T) {
 	}}
 	if got := formatCommandSummary(exercise); !strings.Contains(got, "exercise") || !strings.Contains(got, "Burn") {
 		t.Errorf("exercise summary = %q", got)
+	}
+
+	// A --command-file command decodes to *model.Object, not a map.
+	decoded, err := model.DecodeValue([]byte(`{"ExerciseCommand":{"templateId":"pkg:Asset:Asset","choice":"Burn","contractId":"00abcdef0123456789","choiceArgument":{"amount":"1.0"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = formatCommandSummary(decoded)
+	if !strings.HasPrefix(got, "exercise ") || !strings.Contains(got, "Burn") || !strings.Contains(got, "amount=") {
+		t.Errorf("decoded exercise summary = %q", got)
 	}
 
 	// An unrecognised shape must still render something rather than panic.

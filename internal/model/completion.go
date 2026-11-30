@@ -119,6 +119,10 @@ func (c *Completion) StatusFields() (code any, message any) {
 			return code, message
 		}
 	} else if status := pick(c.Raw, "status", "completionStatus"); status != nil && status != "" {
+		// A non-JSON HTTP error is wrapped as {status, error}; keep its text.
+		if text := pick(c.Raw, "error"); text != nil && text != "" {
+			return "HTTP " + toString(status), text
+		}
 		return nil, status
 	}
 

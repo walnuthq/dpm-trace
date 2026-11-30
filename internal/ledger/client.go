@@ -210,8 +210,8 @@ func (e *HTTPError) Error() string {
 	return fmt.Sprintf("%s %s failed with HTTP %d: %s", e.Method, e.URL, e.StatusCode, e.Detail)
 }
 
-// errorBody returns the decoded response body of an HTTP error, if any.
-func errorBody(err error) *model.Object {
+// ErrorBody returns the decoded response body of an HTTP error, if any.
+func ErrorBody(err error) *model.Object {
 	var httpErr *HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr.Body
