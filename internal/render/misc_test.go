@@ -133,3 +133,23 @@ func TestDebugContextReportReflectsLoadedSources(t *testing.T) {
 		t.Errorf("loaded metadata is still listed as missing:\n%s", with)
 	}
 }
+
+// A Text field that embeds a party id must not enter the legend.
+func TestPartyAliasesSkipTextEmbeddingAParty(t *testing.T) {
+	const fp = "1220c1ac2695c034a822d26c5169505b037a7bd1aa31dfdb69c5240c02ffd5b63f2c"
+	bob := "bob::" + fp
+	context := "transfer to bob::" + fp
+	payload := model.NewObject()
+	payload.Set("owner", bob)
+	payload.Set("context", context)
+	trace := &model.Trace{EventsByID: map[string]*model.Event{
+		"0": {Kind: model.KindCreate, Payload: payload},
+	}}
+	aliases := BuildPartyAliases(trace)
+	if aliases[bob] != "bob" {
+		t.Errorf("bob alias = %q, want bob", aliases[bob])
+	}
+	if alias, ok := aliases[context]; ok {
+		t.Errorf("text field aliased as %q", alias)
+	}
+}
