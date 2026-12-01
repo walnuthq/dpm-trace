@@ -45,6 +45,12 @@ type Index struct {
 	choices      map[string]Location // "<pkg>:<module>:<entity>.<choice>"
 }
 
+// HasDebugInfo reports whether a --debug-info file added any entity; nothing
+// else fills the template and choice maps.
+func (ix *Index) HasDebugInfo() bool {
+	return len(ix.templates)+len(ix.choices) > 0
+}
+
 // NewIndex returns an empty index.
 func NewIndex() *Index {
 	return &Index{
@@ -533,6 +539,9 @@ func (ix *Index) LocationForEvent(ev *model.Event) *Location {
 	}
 	return nil
 }
+
+// DebugInfoDocs describes the daml-debug-info/v1 format.
+const DebugInfoDocs = "https://docs.walnut.dev/how-to-guides/visualize-a-transaction#show-the-daml-source-of-an-event"
 
 // LoadDebugInfo reads a daml-debug-info/v1 file: a package id, a source root
 // and per-file entity positions.

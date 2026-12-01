@@ -211,7 +211,10 @@ This needs a `daml-debug-info/v1` file, passed with `--debug-info`, which is
 what maps a template or choice to where it is defined. `--daml-yaml`,
 `--source-root` and `--dar` serve a different purpose — matching failure text
 such as an `assertMsg` string back to a line — and do not produce per-event
-locations.
+locations. No tool generates the file yet (compiler support is
+[#17](https://github.com/walnuthq/dpm-trace/issues/17)), so write it by hand;
+[Show the Daml source of an event](https://docs.walnut.dev/how-to-guides/visualize-a-transaction#show-the-daml-source-of-an-event)
+shows the format.
 
 Without matching metadata the visualizer says so rather than guessing, and
 every other command keeps working. Source mapping is best-effort throughout:

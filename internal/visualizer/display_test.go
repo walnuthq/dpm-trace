@@ -13,12 +13,35 @@ import (
 )
 
 // Without source metadata the visualizer must say so rather than print nothing:
-// a silent `s` looks like a broken command.
+// a silent `s` looks like a broken command. It names the flag, since no tool
+// generates the file and nothing else would point a reader at it.
 func TestShowSourceWithoutMetadataExplainsItself(t *testing.T) {
 	s, buf := newStepper(t)
 	s.ShowSource()
-	if !strings.Contains(buf.String(), "no source location available") {
-		t.Errorf("ShowSource() = %q, want an explanation", buf.String())
+	for _, want := range []string{"no source location available", "--debug-info", source.DebugInfoDocs} {
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("ShowSource() = %q, want %q", buf.String(), want)
+		}
+	}
+}
+
+// With a debug-info file that does not cover the event, such as one written for
+// another package id, the message names the event's id instead of the flag.
+func TestShowSourceNamesTheEventMissingFromDebugInfo(t *testing.T) {
+	var buf bytes.Buffer
+	index := source.NewIndex()
+	index.LoadDebugInfo(filepath.Join("..", "..", "tests/fixtures/debug-info/token-debug-info.json"))
+	trace := load(t, "tests/fixtures/compare/trace-b.json")
+	s := New(trace, render.Color{Enabled: false}, index, &buf)
+	s.Current().Template = "otherpkg:Token:Token"
+
+	s.ShowSource()
+	out := buf.String()
+	if !strings.Contains(out, "have no entry for otherpkg:Token:Token") {
+		t.Errorf("ShowSource() = %q, want the missing event named", out)
+	}
+	if strings.Contains(out, "pass --debug-info") {
+		t.Errorf("told to pass --debug-info although one was given: %q", out)
 	}
 }
 
