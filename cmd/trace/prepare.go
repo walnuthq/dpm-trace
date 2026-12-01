@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -67,10 +68,17 @@ func runPrepare(args []string) int {
 	}
 	response, url, err := ledger.New(opts.ledgerURL, token).Prepare(request)
 	if err != nil {
-		// Any HTTP error body renders as a rejection, as in submit; only a
-		// connection failure stays a plain error.
+		// A 401 or 403 never reached the command: no rejection, but the hint.
+		var authErr *ledger.AuthError
+		if errors.As(err, &authErr) && !opts.printJSON {
+			render.PrepareAuthFailure(os.Stdout, authErr.StatusCode, authErr.Cause(), authErr.Hint, request, commandID, opts.export, render.ColorFromMode(opts.colorMode, isTTY()))
+			return 1
+		}
+		// Any other HTTP error body renders as a rejection, as in submit; only a
+		// connection failure stays a plain error, and so does a 401/403 under
+		// --print-json, the only case where authErr is set here.
 		body := ledger.ErrorBody(err)
-		if body == nil {
+		if body == nil || authErr != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
 			return 1
 		}

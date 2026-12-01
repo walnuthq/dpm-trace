@@ -264,24 +264,34 @@ func PrepareFailure(w io.Writer, c *model.Completion, request map[string]any, ex
 	rejection(w, "✗ preparation failed", c, request, exportPath, color, index, maxSourceLocations)
 }
 
-func rejection(w io.Writer, title string, c *model.Completion, request map[string]any, exportPath string, color Color, index *source.Index, maxSourceLocations int) {
-	statusCode, message := c.StatusFields()
-	commandID := c.String("commandId", "command_id")
-	if commandID == "" {
-		commandID = "-"
-	}
-	offset := orDash(scalarText(c.Get("offset", "completionOffset")))
+// SubmitAuthFailure renders a submit the participant refused with a 401 or 403.
+func SubmitAuthFailure(w io.Writer, status int, cause, hint string, request map[string]any, commandID, exportPath string, color Color) {
+	authFailure(w, "✗ submission failed", status, cause, hint, request, commandID, exportPath, color)
+}
 
-	statusText := scalarText(statusCode)
-	if statusText == "" {
-		statusText = "FAILED"
+// PrepareAuthFailure renders a prepare the participant refused with a 401 or 403.
+func PrepareAuthFailure(w io.Writer, status int, cause, hint string, request map[string]any, commandID, exportPath string, color Color) {
+	authFailure(w, "✗ preparation failed", status, cause, hint, request, commandID, exportPath, color)
+}
+
+// authFailure has no Where or Next: the command was never read, so there is no
+// completion to export or map to source. A requested export is named as not
+// written, so an older file at that path is not read as this result.
+func authFailure(w io.Writer, title string, status int, cause, hint string, request map[string]any, commandID, exportPath string, color Color) {
+	fmt.Fprintf(w, "%s  HTTP %d\n", color.Apply(title, "red", "bold"), status)
+	if cause != "" {
+		fmt.Fprintf(w, "  %s\n", color.Apply(pythonRepr(cause), "yellow"))
 	}
-	fmt.Fprintf(w, "%s  %s\n", color.Apply(title, "red", "bold"), statusText)
-	if messageText := scalarText(message); messageText != "" {
-		fmt.Fprintf(w, "  %s\n", color.Apply(pythonRepr(messageText), "yellow"))
+	fmt.Fprintf(w, "  hint: %s\n", hint)
+	if exportPath != "" {
+		fmt.Fprintf(w, "  not written: %s (there is nothing to export)\n", exportPath)
 	}
 	fmt.Fprintln(w)
+	commandBlock(w, request, commandID, "-")
+}
 
+// commandBlock shows what was sent, so a failure reads against its own command.
+func commandBlock(w io.Writer, request map[string]any, commandID, offset string) {
 	const col = 52
 	fmt.Fprintf(w, "  %-*s (what you sent)\n", col, "Command")
 	commands, _ := request["commands"].([]any)
@@ -303,7 +313,31 @@ func rejection(w io.Writer, title string, c *model.Completion, request map[strin
 	fmt.Fprintf(w, "    act-as %s    command id %s    offset %s\n",
 		strings.Join(rendered, ", "), Short(commandID, 20), offset)
 	fmt.Fprintln(w)
+}
 
+func rejection(w io.Writer, title string, c *model.Completion, request map[string]any, exportPath string, color Color, index *source.Index, maxSourceLocations int) {
+	statusCode, message := c.StatusFields()
+	commandID := c.String("commandId", "command_id")
+	if commandID == "" {
+		commandID = "-"
+	}
+	offset := orDash(scalarText(c.Get("offset", "completionOffset")))
+
+	statusText := scalarText(statusCode)
+	if statusText == "" {
+		statusText = "FAILED"
+	}
+	fmt.Fprintf(w, "%s  %s\n", color.Apply(title, "red", "bold"), statusText)
+	if messageText := scalarText(message); messageText != "" {
+		fmt.Fprintf(w, "  %s\n", color.Apply(pythonRepr(messageText), "yellow"))
+	}
+	if exportPath != "" {
+		fmt.Fprintf(w, "  written: %s\n", exportPath)
+	}
+	fmt.Fprintln(w)
+	commandBlock(w, request, commandID, offset)
+
+	const col = 52
 	locations, capped := CompletionSourceDiagnostics(c, index, maxSourceLocations)
 	if len(locations) > 0 {
 		// The submitted command names the choice, so the hint needs no tooling.
