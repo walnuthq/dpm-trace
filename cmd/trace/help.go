@@ -5,6 +5,8 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+
+	"github.com/walnuthq/dpm-trace/internal/source"
 )
 
 // Help follows Go CLI convention -- Usage, Commands, Flags, Examples -- rather
@@ -51,6 +53,9 @@ func commandRows(commands []commandDoc) [][2]string {
 	}
 	return rows
 }
+
+// debugInfoHelp is shared by every command that takes --debug-info.
+const debugInfoHelp = "JSON file mapping templates and choices to source lines. No tool generates it yet; format: " + source.DebugInfoDocs + ". Repeatable."
 
 // rootHelp documents the whole tool.
 var listedCommands = []commandDoc{
@@ -101,7 +106,7 @@ var traceFlags = []flagDoc{
 	{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
 	{"--dar PATH", "Local DAR, verified with damlc inspect. Repeatable."},
 	{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to dpm."},
-	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--debug-info PATH", debugInfoHelp},
 	{"--wait SECONDS", "Retry while the update is not yet visible on this participant."},
 	{"--visualize", "Open the interactive visualizer over the trace."},
 	{"--export PATH", "Write a portable trace artifact. Alias of --out."},
@@ -134,7 +139,7 @@ func commandHelp(w io.Writer, usage, description string, flags []flagDoc, notPor
 var openFlags = []flagDoc{
 	{"--visualize", "Open the interactive visualizer over the artifact."},
 	{"--print-json", "Print the artifact JSON and exit."},
-	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--debug-info PATH", debugInfoHelp},
 	{"--color MODE", "auto, always or never. Defaults to auto."},
 	{"-h, --help", "Show this help."},
 }
@@ -159,7 +164,7 @@ var compareFlags = []flagDoc{
 	{"--completion-user-id ID", "Ledger API user id for the completion lookup."},
 	{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
 	{"--source-root PATH", "Local Daml source root for diagnostics. Repeatable."},
-	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--debug-info PATH", debugInfoHelp},
 	{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to dpm."},
 	{"--max-source-locations N", "Maximum diagnostics to resolve. Defaults to 5."},
 	{"-v, --verbose", "Verbose comparison instead of the compact view. Alias of --full."},
@@ -204,7 +209,7 @@ var rejectionFlags = []flagDoc{
 	{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
 	{"--dar PATH", "Local DAR, verified with damlc inspect. Repeatable."},
 	{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to dpm."},
-	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--debug-info PATH", debugInfoHelp},
 	{"--source-root PATH", "Local Daml source root for diagnostics. Repeatable."},
 	{"--log-file PATH", "Operator log to correlate with the completion. Repeatable."},
 	{"--max-source-locations N", "Maximum diagnostics to resolve. Defaults to 5."},

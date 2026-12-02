@@ -253,10 +253,10 @@ func (s *Stepper) ShowCurrent() {
 
 // ShowSource prints the source snippet for the current event.
 func (s *Stepper) ShowSource() {
-	loc := s.location(s.Current())
+	ev := s.Current()
+	loc := s.location(ev)
 	if loc == nil {
-		fmt.Fprintln(s.out, s.Color.Apply(
-			"no source location available for this event; provide matching source metadata", "yellow"))
+		fmt.Fprintln(s.out, s.Color.Apply(noSourceMessage(s.SourceIndex, ev), "yellow"))
 		return
 	}
 	fmt.Fprintln(s.out, s.SourceIndex.Snippet(*loc, 2))
@@ -494,6 +494,20 @@ func (s *Stepper) Jump(cmd string) {
 	}
 	s.Index = index - 1
 	s.ShowCurrent()
+}
+
+// noSourceMessage says what `s` needs: no tool generates a debug-info file yet,
+// so without one the reader would not know the flag or the format exist.
+func noSourceMessage(index *source.Index, ev *model.Event) string {
+	if index != nil && index.HasDebugInfo() && ev != nil {
+		target := ev.Template
+		if ev.Choice != "" {
+			target += "." + ev.Choice
+		}
+		return "no source location available for this event; the --debug-info files have no entry for " + target
+	}
+	return "no source location available for this event; pass --debug-info <file>\n" +
+		"no tool generates it yet; format: " + source.DebugInfoDocs
 }
 
 func (s *Stepper) location(ev *model.Event) *source.Location {

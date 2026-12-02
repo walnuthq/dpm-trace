@@ -280,7 +280,7 @@ var testFlags = []flagDoc{
 	{"--no-trees", "Summary and failures only, for compact CI logs."},
 	{"--daml-yaml PATH", "daml.yaml for source diagnostics. Repeatable. Defaults to the package's."},
 	{"--source-root PATH", "Local Daml source root for diagnostics. Repeatable."},
-	{"--debug-info PATH", "daml-debug-info/v1 file for source positions. Repeatable."},
+	{"--debug-info PATH", debugInfoHelp},
 	{"--max-source-locations N", "Maximum diagnostics per failure. Defaults to 6."},
 	{"--keep-artifacts", "Keep the temporary run directory. Ignored with --ledger-url."},
 	{"--dar PATH", "Local DAR to verify failures with damlc inspect. Repeatable."},
