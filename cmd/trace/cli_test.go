@@ -523,15 +523,22 @@ func TestSubmitExportWritesTheResponse(t *testing.T) {
 	body = `{"code":"DAML_FAILURE","cause":"boom","errorCategory":9}`
 
 	export := filepath.Join(t.TempDir(), "rejection.json")
-	_, _, code := capture(t, func() int {
+	stdout, stderr, code := capture(t, func() int {
 		return runSubmit([]string{
 			"--submitter", server.URL, "--act-as", "Alice::1220aa",
 			"--template", "pkg:M:T", "--arg", "x=1",
-			"--allow-fail", "--export", export,
+			"--allow-fail", "--export", export, "--color", "never",
 		})
 	})
 	if code != 0 {
 		t.Fatalf("--allow-fail did not exit 0: %d", code)
+	}
+	// The rejection block names the export, rather than stderr above it.
+	if want := "  written: " + export + "\n"; !strings.Contains(stdout, want) {
+		t.Errorf("missing %q in:\n%s", want, stdout)
+	}
+	if strings.Contains(stderr, "wrote") {
+		t.Errorf("export also announced on stderr: %s", stderr)
 	}
 
 	written, err := os.ReadFile(export)

@@ -53,7 +53,7 @@ func (c *Client) LoadUpdate(updateID string, parties []string) (*model.Object, s
 	}
 	url := JoinURL(c.BaseURL, UpdateByIDPath)
 	raw, err := c.JSON("POST", url, UpdateByIDBody(updateID, parties), true)
-	return raw, "ledger-json-api", url, err
+	return raw, "ledger-json-api", url, c.authHint(err, nil, parties)
 }
 
 // LoadScanUpdate fetches an update from a Scan API. The result is public
@@ -75,7 +75,7 @@ func (c *Client) LoadScanUpdate(updateID string) (*model.Object, string, string,
 func (c *Client) Prepare(request map[string]any) (*model.Object, string, error) {
 	url := JoinURL(c.BaseURL, InteractiveSubmissionPath)
 	response, err := c.JSON("POST", url, request, true)
-	return response, url, err
+	return response, url, c.authHint(err, requestParties(request, "actAs"), requestParties(request, "readAs"))
 }
 
 // SubmitAndWait submits a command and waits for its completion.
@@ -89,6 +89,12 @@ func (c *Client) SubmitAndWait(request map[string]any) (ok bool, response *model
 	response, err = c.JSON("POST", url, request, false)
 	if err == nil {
 		return true, response, url, nil
+	}
+	// A 401 or 403 never reached the command, so it has no completion to render.
+	err = c.authHint(err, requestParties(request, "actAs"), requestParties(request, "readAs"))
+	var authErr *AuthError
+	if errors.As(err, &authErr) {
+		return false, nil, url, err
 	}
 	if body := ErrorBody(err); body != nil {
 		return false, body, url, nil

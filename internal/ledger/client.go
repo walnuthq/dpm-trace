@@ -7,6 +7,7 @@ package ledger
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -215,6 +216,91 @@ func ErrorBody(err error) *model.Object {
 	var httpErr *HTTPError
 	if errors.As(err, &httpErr) {
 		return httpErr.Body
+	}
+	return nil
+}
+
+// AuthError is an HTTP 401 or 403. The participant refused the token or the
+// user's rights before reading the command, so there is no rejection to render.
+type AuthError struct {
+	*HTTPError
+	// Hint names the likely cause; the participant only says
+	// "security-sensitive error".
+	Hint string
+}
+
+func (e *AuthError) Error() string { return e.HTTPError.Error() + "\nhint: " + e.Hint }
+
+func (e *AuthError) Unwrap() error { return e.HTTPError }
+
+// Cause is the participant's own error text, when the body carried one.
+func (e *AuthError) Cause() string { return model.ObjectString(e.Body, "cause") }
+
+// authHint turns a 401 or 403 into an AuthError; other errors pass through.
+func (c *Client) authHint(err error, actAs, readAs []string) error {
+	var httpErr *HTTPError
+	if !errors.As(err, &httpErr) {
+		return err
+	}
+	switch httpErr.StatusCode {
+	case http.StatusUnauthorized:
+		hint := "the participant rejected the token; check that it has not expired, is signed with the key the participant expects, and is not valid for longer than the participant allows"
+		if c.Token == "" {
+			hint = "the participant requires a token; pass --token or --token-file"
+		}
+		return &AuthError{HTTPError: httpErr, Hint: hint}
+	case http.StatusForbidden:
+		var rights []string
+		if len(actAs) > 0 {
+			rights = append(rights, "CanActAs for "+strings.Join(actAs, ", "))
+		}
+		if len(readAs) > 0 {
+			rights = append(rights, "CanReadAs (or CanActAs) for "+strings.Join(readAs, ", "))
+		}
+		user := "the token's user"
+		if sub := tokenSubject(c.Token); sub != "" {
+			user = fmt.Sprintf("user %q", sub)
+		}
+		hint := "check that " + user + " exists on this participant"
+		if len(rights) > 0 {
+			hint += " and has " + strings.Join(rights, " and ")
+		}
+		return &AuthError{HTTPError: httpErr, Hint: hint}
+	}
+	return err
+}
+
+// tokenSubject returns the JWT's sub claim, the participant user it acts as, or
+// "" when the token is not a readable JWT. The signature is not checked.
+func tokenSubject(token string) string {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return ""
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return ""
+	}
+	claims, err := model.Decode(payload)
+	if err != nil {
+		return ""
+	}
+	return model.ObjectString(claims, "sub")
+}
+
+// requestParties reads a party list from a request built by prepare or submit.
+func requestParties(request map[string]any, key string) []string {
+	switch parties := request[key].(type) {
+	case []string:
+		return parties
+	case []any:
+		var out []string
+		for _, party := range parties {
+			if s, ok := party.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
 	}
 	return nil
 }

@@ -68,7 +68,7 @@ func (c *Client) FetchCompletion(lookup CompletionLookup) (*model.Completion, er
 	query := fmt.Sprintf("?limit=%d&stream_idle_timeout_ms=%d", limit, timeout)
 	raw, err := c.JSONValue("POST", url+query, body, true)
 	if err != nil {
-		return nil, err
+		return nil, c.authHint(err, nil, lookup.Parties)
 	}
 
 	for _, candidate := range NormalizeCompletionList(raw) {

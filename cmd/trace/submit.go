@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -67,6 +68,12 @@ func runSubmit(args []string) int {
 	}
 	ok, response, _, err := ledger.New(opts.ledgerURL, token).SubmitAndWait(request)
 	if err != nil {
+		// A 401 or 403 is not a rejection, so it fails even with --allow-fail.
+		var authErr *ledger.AuthError
+		if errors.As(err, &authErr) && !opts.printJSON {
+			render.SubmitAuthFailure(os.Stdout, authErr.StatusCode, authErr.Cause(), authErr.Hint, request, commandID, opts.export, render.ColorFromMode(opts.colorMode, isTTY()))
+			return 1
+		}
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		return 1
 	}
@@ -81,7 +88,7 @@ func runSubmit(args []string) int {
 		return 1
 	}
 
-	if code := writeSubmitExport(opts.export, response); code != 0 {
+	if code := writeSubmitExport(opts.export, response, true); code != 0 {
 		return code
 	}
 	if opts.printJSON {
@@ -112,7 +119,8 @@ func runSubmit(args []string) int {
 // printRejection writes the rejection's export and its compact or full view.
 // It returns non-zero only when the export or encoding itself fails.
 func printRejection(opts submissionOpts, request map[string]any, response *model.Object, commandID string, summary func(io.Writer, *model.Completion, map[string]any, string, render.Color, *source.Index, int)) int {
-	if code := writeSubmitExport(opts.export, response); code != 0 {
+	// The compact view names the export itself; elsewhere stderr does.
+	if code := writeSubmitExport(opts.export, response, opts.printJSON || opts.full); code != 0 {
 		return code
 	}
 	if opts.printJSON {
@@ -157,7 +165,7 @@ func printRejection(opts submissionOpts, request map[string]any, response *model
 // writeSubmitExport saves the participant's response. A rejection is the case
 // that matters: --completion-file reads the file back, and without this the
 // only way to keep one was to redirect --print-json.
-func writeSubmitExport(path string, response *model.Object) int {
+func writeSubmitExport(path string, response *model.Object, announce bool) int {
 	if path == "" {
 		return 0
 	}
@@ -170,6 +178,8 @@ func writeSubmitExport(path string, response *model.Object) int {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(os.Stderr, "wrote %s\n", path)
+	if announce {
+		fmt.Fprintf(os.Stderr, "wrote %s\n", path)
+	}
 	return 0
 }

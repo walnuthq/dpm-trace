@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -363,5 +365,120 @@ func TestTraceByCommandID(t *testing.T) {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("missing %q in:\n%s", want, stdout)
 		}
+	}
+}
+
+// A 401 or 403 names its likely cause on every command that calls the
+// participant. submit and prepare render it like a rejection, but without the
+// Next steps, since there is no completion; it fails even with --allow-fail.
+func TestAuthErrorsHintAtTheCause(t *testing.T) {
+	refuse := func(status int) func(http.ResponseWriter, *http.Request) {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte(`{"code":"NA","cause":"A security-sensitive error has been received"}`))
+		}
+	}
+	// A JWT whose sub is "limited"; the participant user it acts as.
+	token := "eyJhbGciOiJIUzI1NiJ9." + base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"limited"}`)) + ".c2ln"
+	create := []string{"--template", "#pkg:Asset:Asset", "--arg", "quantity=1"}
+
+	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+		stub := newStubLedger(t, map[string]func(http.ResponseWriter, *http.Request){
+			ledger.UpdateByIDPath:            refuse(status),
+			ledger.InteractiveSubmissionPath: refuse(status),
+			ledger.SubmitAndWaitPath:         refuse(status),
+			ledger.CompletionsPath:           refuse(status),
+		})
+		auth := []string{"--submitter", stub.url(), "--token", token, "--color", "never"}
+		submission := append(append([]string{}, auth...), append([]string{"--act-as", "Alice::1220aa", "--read-as", "Bob::1220bb"}, create...)...)
+		actAndRead := `check that user "limited" exists on this participant and has CanActAs for Alice::1220aa and CanReadAs (or CanActAs) for Bob::1220bb`
+		readAlice := `check that user "limited" exists on this participant and has CanReadAs (or CanActAs) for Alice::1220aa`
+		expired := "the participant rejected the token"
+		code := fmt.Sprintf("HTTP %d", status)
+
+		for _, tc := range []struct {
+			name             string
+			run              func() int
+			title            string // the rendered block's first line; "" for a plain error on stderr
+			want401, want403 string
+		}{
+			{"trace", func() int { return runTrace(append([]string{"1220abcdef", "--read-as", "Alice::1220aa"}, auth...)) }, "", expired, readAlice},
+			{"trace --command-id", func() int {
+				return runTrace(append([]string{"--command-id", "cmd-1", "--act-as", "Alice::1220aa"}, auth...))
+			}, "", expired, readAlice},
+			{"prepare", func() int { return runPrepare(submission) }, "✗ preparation failed  " + code, expired, actAndRead},
+			{"prepare --print-json", func() int { return runPrepare(append(submission, "--print-json")) }, "", expired, actAndRead},
+			{"submit", func() int { return runSubmit(submission) }, "✗ submission failed  " + code, expired, actAndRead},
+			{"submit --allow-fail", func() int { return runSubmit(append(submission, "--allow-fail")) }, "✗ submission failed  " + code, expired, actAndRead},
+			{"submit --allow-fail --print-json", func() int { return runSubmit(append(submission, "--allow-fail", "--print-json")) }, "", expired, actAndRead},
+			{"submit without a token", func() int {
+				return runSubmit(append([]string{"--submitter", stub.url(), "--act-as", "Alice::1220aa", "--color", "never"}, create...))
+			}, "✗ submission failed  " + code, "the participant requires a token", `check that the token's user exists on this participant and has CanActAs for Alice::1220aa`},
+		} {
+			t.Run(fmt.Sprintf("%d/%s", status, tc.name), func(t *testing.T) {
+				stdout, stderr, exit := capture(t, tc.run)
+				if exit != 1 {
+					t.Errorf("exit %d, want 1", exit)
+				}
+				hint := "hint: " + tc.want403
+				if status == http.StatusUnauthorized {
+					hint = "hint: " + tc.want401
+				}
+				if tc.title == "" {
+					for _, w := range []string{code, hint} {
+						if !strings.Contains(stderr, w) {
+							t.Errorf("missing %q in stderr: %s", w, stderr)
+						}
+					}
+					if strings.TrimSpace(stdout) != "" {
+						t.Errorf("stdout should be empty, got:\n%s", stdout)
+					}
+					return
+				}
+				for _, w := range []string{tc.title + "\n", "'A security-sensitive error has been received'", hint, "(what you sent)"} {
+					if !strings.Contains(stdout, w) {
+						t.Errorf("missing %q in:\n%s", w, stdout)
+					}
+				}
+				if strings.Contains(stdout, "Next") {
+					t.Errorf("Next steps for a request that never reached the command:\n%s", stdout)
+				}
+			})
+		}
+	}
+}
+
+// A 401 or 403 writes no export, says so, and leaves an older file at that path
+// alone, so it is not read as this result.
+func TestAuthErrorNamesTheExportNotWritten(t *testing.T) {
+	stub := newStubLedger(t, map[string]func(http.ResponseWriter, *http.Request){
+		ledger.SubmitAndWaitPath: func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"code":"NA","cause":"A security-sensitive error has been received"}`))
+		},
+	})
+	dir := t.TempDir()
+	stale := filepath.Join(dir, "stale.json")
+	if err := os.WriteFile(stale, []byte(`{"code":"DAML_FAILURE"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, path := range []string{stale, filepath.Join(dir, "new.json")} {
+		stdout, stderr, code := capture(t, func() int {
+			return runSubmit([]string{"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+				"--template", "#pkg:Asset:Asset", "--arg", "quantity=1", "--export", path, "--color", "never"})
+		})
+		if code != 1 {
+			t.Fatalf("exit %d, stderr: %s", code, stderr)
+		}
+		if want := "not written: " + path; !strings.Contains(stdout, want) {
+			t.Errorf("missing %q in:\n%s", want, stdout)
+		}
+	}
+	if data, _ := os.ReadFile(stale); string(data) != `{"code":"DAML_FAILURE"}` {
+		t.Errorf("older export changed: %s", data)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "new.json")); !os.IsNotExist(err) {
+		t.Errorf("export written for a 403: %v", err)
 	}
 }
