@@ -65,6 +65,25 @@ func TestShowSourceRendersSnippet(t *testing.T) {
 	}
 }
 
+// The "file:line" header is colored so it stands out from the code under it.
+func TestShowSourceColorsTheHeader(t *testing.T) {
+	var buf bytes.Buffer
+	index := source.NewIndex()
+	index.LoadDebugInfo(filepath.Join("..", "..", "tests/fixtures/debug-info/token-debug-info.json"))
+	trace := load(t, "tests/fixtures/compare/trace-b.json")
+
+	s := New(trace, render.Color{Enabled: true}, index, &buf)
+	s.ShowSource()
+
+	header, code, _ := strings.Cut(buf.String(), "\n")
+	if !strings.HasPrefix(header, "\x1b[") || !strings.Contains(header, "FailureDemo.daml") {
+		t.Errorf("header not colored: %q", header)
+	}
+	if strings.Contains(code, "\x1b[") {
+		t.Errorf("code lines should stay plain:\n%s", code)
+	}
+}
+
 // `vars` is what a user reads to see the event's fields; the keys must appear
 // in insertion order, not Go's randomized map order.
 func TestShowVariablesListsEventFields(t *testing.T) {

@@ -21,7 +21,7 @@ DPM trace completion
     in exercise command b9e9e043:Asset:Asset:Withdraw on contract 0059f0a55b.
 
 Source diagnostics
-  <root>/examples/asset/daml/Asset.daml:67:20
+  Asset.daml:67:20
   basis: local source
     65 |       controller owner
     66 |       do
