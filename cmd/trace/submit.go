@@ -139,19 +139,10 @@ func printRejection(opts submissionOpts, request map[string]any, response *model
 	// The index and log matches are built before choosing compact or full, as
 	// run_submit does: --full previously discarded exactly the diagnostics
 	// --daml-yaml and --log-file were asking for.
-	index := source.NewIndex()
-	for _, path := range opts.debugInfo {
-		index.LoadDebugInfo(path)
-	}
-	for _, path := range opts.damlYAML {
-		index.LoadDamlYAML(path)
-	}
-	for _, root := range opts.sourceRoots {
-		index.LoadSourceRoot(root)
-	}
-	for _, path := range opts.dar {
-		index.LoadDARInspect(path, orDefaultString(opts.damlc, "dpm"))
-	}
+	index := buildSourceIndex(sourceFlags{
+		debugInfo: opts.debugInfo, damlYAML: opts.damlYAML, sourceRoots: opts.sourceRoots, dar: opts.dar,
+		damlc: orDefaultString(opts.damlc, "dpm"),
+	}, os.Stderr)
 	completion.Raw = model.AttachLogMatches(completion.Raw, opts.logFile)
 	color := render.ColorFromMode(opts.colorMode, isTTY())
 	if opts.full {

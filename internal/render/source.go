@@ -3,6 +3,7 @@ package render
 import (
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 
 	"github.com/walnuthq/dpm-trace/internal/model"
@@ -101,6 +102,10 @@ func labelDisplay(label string) string {
 func ShortSourcePath(loc source.Location, index *source.Index) string {
 	if index != nil {
 		for _, root := range index.Roots {
+			// A file bundled in a DAR keeps the DAR's name: "app.dar!/Main.daml".
+			if strings.HasPrefix(loc.Path, root+"!/") {
+				return filepath.Base(root) + loc.Path[len(root):]
+			}
 			if strings.HasPrefix(loc.Path, root+"/") {
 				return loc.Path[len(root)+1:]
 			}

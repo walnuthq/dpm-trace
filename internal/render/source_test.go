@@ -56,6 +56,10 @@ func TestShortSourcePath(t *testing.T) {
 	if got := ShortSourcePath(source.Location{Path: "/elsewhere/Other.daml"}, ix); got != "Other.daml" {
 		t.Errorf("outside any root = %q, want the base name", got)
 	}
+	ix.Roots = append(ix.Roots, "/pkg/app-1.0.0.dar")
+	if got := ShortSourcePath(source.Location{Path: source.DARSourcePath("/pkg/app-1.0.0.dar", "Nested/Main.daml")}, ix); got != "app-1.0.0.dar!/Nested/Main.daml" {
+		t.Errorf("bundled in a DAR = %q, want the DAR's name kept", got)
+	}
 	if got := ShortSourcePath(source.Location{Path: "Bare.daml"}, nil); got != "Bare.daml" {
 		t.Errorf("no index = %q", got)
 	}

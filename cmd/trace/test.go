@@ -12,7 +12,6 @@ import (
 	"github.com/walnuthq/dpm-trace/internal/model"
 	"github.com/walnuthq/dpm-trace/internal/render"
 	"github.com/walnuthq/dpm-trace/internal/scaffold"
-	"github.com/walnuthq/dpm-trace/internal/source"
 	"github.com/walnuthq/dpm-trace/internal/testrunner"
 )
 
@@ -224,21 +223,12 @@ func runTest(args []string) int {
 		damlYAML = []string{damlYAMLPath}
 	}
 
-	index := source.NewIndex()
-	for _, path := range debugInfo {
-		index.LoadDebugInfo(path)
-	}
-	for _, path := range damlYAML {
-		index.LoadDamlYAML(path)
-	}
-	for _, root := range sourceRoots {
-		index.LoadSourceRoot(root)
-	}
 	// run_test defaults --damlc to --daml, so a package built with one
 	// toolchain is inspected with the same one.
-	for _, path := range darPaths {
-		index.LoadDARInspect(path, orDefaultString(damlc, orDefaultString(opts.Daml, "dpm")))
-	}
+	index := buildSourceIndex(sourceFlags{
+		debugInfo: debugInfo, damlYAML: damlYAML, sourceRoots: sourceRoots, dar: darPaths,
+		damlc: orDefaultString(damlc, orDefaultString(opts.Daml, "dpm")),
+	}, os.Stderr)
 
 	result, err := testrunner.Run(os.Stderr, opts, index)
 	if err != nil {
@@ -283,7 +273,7 @@ var testFlags = []flagDoc{
 	{"--debug-info PATH", debugInfoHelp},
 	{"--max-source-locations N", "Maximum diagnostics per failure. Defaults to 6."},
 	{"--keep-artifacts", "Keep the temporary run directory. Ignored with --ledger-url."},
-	{"--dar PATH", "Local DAR to verify failures with damlc inspect. Repeatable."},
+	{"--dar PATH", darHelp},
 	{"--damlc PATH", "dpm, daml or damlc executable for inspection. Defaults to --daml."},
 	{"--integration DIR", "Run the integration tests in DIR against a local Canton that dpm trace starts and stops, or against persistent participants with --ledger-url."},
 	{"--canton-jar PATH", "Canton JAR to start for --integration. Defaults to $DPM_TRACE_CANTON_JAR."},

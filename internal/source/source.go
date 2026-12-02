@@ -63,6 +63,12 @@ func NewIndex() *Index {
 	}
 }
 
+// DARWithoutSources reports a --dar that damlc inspect read but that left
+// nothing to show: the DAR bundled no sources and none were loaded elsewhere.
+func (ix *Index) DARWithoutSources() bool {
+	return len(ix.inspectModul) > 0 && !ix.HasSources()
+}
+
 // HasSources reports whether anything was loaded.
 func (ix *Index) HasSources() bool {
 	if len(ix.templates) > 0 || len(ix.choices) > 0 {
@@ -155,7 +161,11 @@ func (ix *Index) loadSourceFile(path string) {
 	if err != nil {
 		return
 	}
-	lines := splitLines(string(data))
+	ix.addSourceLines(path, splitLines(string(data)))
+}
+
+// addSourceLines records a loaded file and the module it declares.
+func (ix *Index) addSourceLines(path string, lines []string) {
 	ix.files[path] = lines
 
 	if module := damlModuleName(lines); module != "" {
