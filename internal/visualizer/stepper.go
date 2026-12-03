@@ -219,7 +219,7 @@ func (s *Stepper) ShowCurrent() {
 	fmt.Fprintln(s.out, render.LabelValue("template", orDash(ev.Template), color))
 	if loc := s.location(ev); loc != nil {
 		fmt.Fprintln(s.out, render.LabelValue("source",
-			fmt.Sprintf("%s  (%s)", source.FormatPath(*loc), loc.Label), color))
+			fmt.Sprintf("%s  (%s)", s.SourceIndex.FormatLocation(*loc), loc.Label), color))
 	}
 	fmt.Fprintln(s.out, render.LabelValue("contract", render.Short(ev.ContractID, 32)+ctx.LocalSuffix(ev.ContractID), color))
 	if ev.Choice != "" {
@@ -259,7 +259,12 @@ func (s *Stepper) ShowSource() {
 		fmt.Fprintln(s.out, s.Color.Apply(noSourceMessage(s.SourceIndex, ev), "yellow"))
 		return
 	}
-	fmt.Fprintln(s.out, s.SourceIndex.Snippet(*loc, 2))
+	// Color the "file:line" header as the completion view does, so it stands out from the code.
+	header, code, _ := strings.Cut(s.SourceIndex.Snippet(*loc, 2), "\n")
+	fmt.Fprintln(s.out, s.Color.Apply(header, "cyan"))
+	if code != "" {
+		fmt.Fprintln(s.out, code)
+	}
 }
 
 // ShowVariables prints the event fields the replay would bind.

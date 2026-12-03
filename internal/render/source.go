@@ -3,7 +3,6 @@ package render
 import (
 	"fmt"
 	"io"
-	"path/filepath"
 	"strings"
 
 	"github.com/walnuthq/dpm-trace/internal/model"
@@ -47,12 +46,12 @@ func CompletionSourceDiagnostics(c *model.Completion, index *source.Index, maxLo
 // Ports render_source_diagnostic.
 func SourceDiagnostic(loc source.Location, index *source.Index, color Color) string {
 	if index == nil {
-		return source.FormatPath(loc)
+		return index.FormatLocation(loc)
 	}
 	rendered := index.Snippet(loc, 2)
 	lines := strings.Split(rendered, "\n")
 	if len(lines) == 0 {
-		return source.FormatPath(loc)
+		return index.FormatLocation(loc)
 	}
 	lines[0] = color.Apply(lines[0], "cyan")
 	if loc.Label != "" {
@@ -97,26 +96,6 @@ func labelDisplay(label string) string {
 	return strings.TrimPrefix(label, "damlc inspect: ")
 }
 
-// ShortSourcePath renders a path relative to a loaded source root, falling back
-// to the base name. Ports _short_source_path.
-func ShortSourcePath(loc source.Location, index *source.Index) string {
-	if index != nil {
-		for _, root := range index.Roots {
-			// A file bundled in a DAR keeps the DAR's name: "app.dar!/Main.daml".
-			if strings.HasPrefix(loc.Path, root+"!/") {
-				return filepath.Base(root) + loc.Path[len(root):]
-			}
-			if strings.HasPrefix(loc.Path, root+"/") {
-				return loc.Path[len(root)+1:]
-			}
-		}
-	}
-	if i := strings.LastIndex(loc.Path, "/"); i >= 0 {
-		return loc.Path[i+1:]
-	}
-	return loc.Path
-}
-
 // RenderLocationInline renders a location as a one-line header plus code, used
 // by the compact submit-failure view. Ports _render_loc_inline.
 //
@@ -124,7 +103,7 @@ func ShortSourcePath(loc source.Location, index *source.Index) string {
 // derived from the submitted command, needing no tooling -- or from the index,
 // which knows where each template and choice is defined.
 func RenderLocationInline(loc source.Location, index *source.Index, color Color, entityKind, entityName string) string {
-	header := fmt.Sprintf("%s:%d", ShortSourcePath(loc, index), loc.Line)
+	header := index.FormatLocation(loc)
 	tag := LabelTag(loc.Label)
 	if entityKind == "" && entityName == "" && index != nil {
 		if kind, label, ok := index.EntityContaining(loc.Path, loc.Line); ok {

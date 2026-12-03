@@ -1,7 +1,6 @@
 package render
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -37,31 +36,6 @@ func TestLabelDisplay(t *testing.T) {
 		if got := labelDisplay(tc.label); got != tc.want {
 			t.Errorf("labelDisplay(%q) = %q, want %q", tc.label, got, tc.want)
 		}
-	}
-}
-
-// Paths are shown relative to a loaded source root so output does not leak a
-// developer's home directory; without a matching root, the base name is used.
-func TestShortSourcePath(t *testing.T) {
-	ix := source.NewIndex()
-	ix.LoadDamlYAML(filepath.Join("..", "..", "tests/fixtures/source-pkg/daml.yaml"))
-	if len(ix.Roots) == 0 {
-		t.Fatal("fixture loaded no source roots")
-	}
-	root := ix.Roots[0]
-
-	if got := ShortSourcePath(source.Location{Path: root + "/FailureDemo.daml"}, ix); got != "FailureDemo.daml" {
-		t.Errorf("relative to root = %q", got)
-	}
-	if got := ShortSourcePath(source.Location{Path: "/elsewhere/Other.daml"}, ix); got != "Other.daml" {
-		t.Errorf("outside any root = %q, want the base name", got)
-	}
-	ix.Roots = append(ix.Roots, "/pkg/app-1.0.0.dar")
-	if got := ShortSourcePath(source.Location{Path: source.DARSourcePath("/pkg/app-1.0.0.dar", "Nested/Main.daml")}, ix); got != "app-1.0.0.dar!/Nested/Main.daml" {
-		t.Errorf("bundled in a DAR = %q, want the DAR's name kept", got)
-	}
-	if got := ShortSourcePath(source.Location{Path: "Bare.daml"}, nil); got != "Bare.daml" {
-		t.Errorf("no index = %q", got)
 	}
 }
 

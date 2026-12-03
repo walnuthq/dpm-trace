@@ -201,7 +201,7 @@ c / continue    # run to the next
 `s` shows the Daml behind the current step:
 
 ```
-/path/to/FailureDemo.daml:14
+FailureDemo.daml:14
   12 |     choice Withdraw : ContractId GuardedAccount
   13 |       with
 > 14 |         amount : Int

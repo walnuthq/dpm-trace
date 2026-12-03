@@ -292,7 +292,7 @@ func TestPrepareRejectionRendersLikeSubmit(t *testing.T) {
 	for _, want := range []string{
 		"preparation failed", "DAML_FAILURE",
 		"exercise", "Withdraw",
-		"Asset.daml:3  in choice Asset:Asset.Withdraw",
+		"Asset.daml:3:16  in choice Asset:Asset.Withdraw",
 		"dpm trace --completion-file " + exported,
 	} {
 		if !strings.Contains(stdout, want) {

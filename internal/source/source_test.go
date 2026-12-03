@@ -157,11 +157,39 @@ func TestLoadDebugInfoIgnoresBadInput(t *testing.T) {
 	}
 }
 
-func TestFormatPathOmitsColumnOne(t *testing.T) {
-	if got := FormatPath(Location{Path: "/a/B.daml", Line: 8, Column: 1}); got != "/a/B.daml:8" {
+// Paths are shown relative to a loaded source root so output does not leak a
+// developer's home directory; without a matching root, the base name is used.
+func TestRelPath(t *testing.T) {
+	ix := NewIndex()
+	ix.LoadDamlYAML(filepath.Join("..", "..", "tests/fixtures/source-pkg/daml.yaml"))
+	if len(ix.Roots) == 0 {
+		t.Fatal("fixture loaded no source roots")
+	}
+	root := ix.Roots[0]
+
+	if got := ix.RelPath(root + "/FailureDemo.daml"); got != "FailureDemo.daml" {
+		t.Errorf("relative to root = %q", got)
+	}
+	if got := ix.RelPath("/elsewhere/Other.daml"); got != "Other.daml" {
+		t.Errorf("outside any root = %q, want the base name", got)
+	}
+	ix.Roots = append(ix.Roots, "/pkg/app-1.0.0.dar")
+	if got := ix.RelPath(DARSourcePath("/pkg/app-1.0.0.dar", "Nested/Main.daml")); got != "app-1.0.0.dar!/Nested/Main.daml" {
+		t.Errorf("bundled in a DAR = %q, want the DAR's name kept", got)
+	}
+	var none *Index
+	if got := none.RelPath("Bare.daml"); got != "Bare.daml" {
+		t.Errorf("no index = %q", got)
+	}
+}
+
+func TestFormatLocationIsRelativeAndOmitsColumnOne(t *testing.T) {
+	ix := NewIndex()
+	ix.Roots = []string{"/a"}
+	if got := ix.FormatLocation(Location{Path: "/a/M/B.daml", Line: 8, Column: 1}); got != "M/B.daml:8" {
 		t.Errorf("got %q, want the column omitted", got)
 	}
-	if got := FormatPath(Location{Path: "/a/B.daml", Line: 8, Column: 18}); got != "/a/B.daml:8:18" {
+	if got := ix.FormatLocation(Location{Path: "/a/M/B.daml", Line: 8, Column: 18}); got != "M/B.daml:8:18" {
 		t.Errorf("got %q, want the column included", got)
 	}
 }

@@ -352,7 +352,7 @@ func rejection(w io.Writer, title string, c *model.Completion, request map[strin
 			}
 			also := make([]string, 0, len(shown))
 			for _, loc := range shown {
-				also = append(also, fmt.Sprintf("%s:%d [%s]", ShortSourcePath(loc, index), loc.Line, LabelTag(loc.Label)))
+				also = append(also, fmt.Sprintf("%s [%s]", index.FormatLocation(loc), LabelTag(loc.Label)))
 			}
 			extra := len(rest) - len(shown)
 			if capped {

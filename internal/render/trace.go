@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
@@ -173,7 +172,7 @@ func EventDetailLines(ev *model.Event, color Color, ctx *Context, index *source.
 	if index != nil {
 		if loc := index.LocationForEvent(ev); loc != nil {
 			lines = append(lines, LabelValue("source",
-				fmt.Sprintf("%s:%d (%s)", filepath.Base(loc.Path), loc.Line, loc.Label), color))
+				fmt.Sprintf("%s (%s)", index.FormatLocation(*loc), loc.Label), color))
 		}
 	}
 	if ev.ContractID != "" {
