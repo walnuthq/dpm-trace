@@ -1,0 +1,6 @@
+# The command summary shows every --arg field, not just the first three:
+# quantity=0 is the fourth and the one a precondition rejects.
+# RUN: %dpm open %root/tests/fixtures/prepared-four-args.json --color never | FileCheck %s
+
+# CHECK: Commands
+# CHECK-NEXT: [0] create Asset:Asset  issuer=Alice::aaaaaaaa...000001  owner=Alice::aaaaaaaa...000001  name=GOLD  quantity=0

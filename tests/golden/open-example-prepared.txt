@@ -14,7 +14,7 @@ Prepared command
   cost:         0 traffic (request 0, response 0)
 
 Commands
-  [0] exercise Asset:Asset:Transfer on 0059f0a...  newOwner=Bob::1220bc0a0061582e9c8b49216c664d89319f440129fd8b2b0304ddcdd5e7f98dd640
+  [0] exercise Asset:Asset:Transfer on 0059f0a...  newOwner=Bob::1220bc0a...8dd640
 
 Transaction (as the participant would commit it)
   └── [0] EXERCISE Asset:Asset.Transfer
