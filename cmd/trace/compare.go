@@ -151,7 +151,6 @@ func runCompare(args []string) int {
 			i++
 			configPath = args[i]
 		case "--dar":
-			// Recorded only: damlc-inspect verification is not ported.
 			if i+1 >= len(args) {
 				fmt.Fprintln(os.Stderr, "error: --dar requires a path")
 				return 2
@@ -272,19 +271,10 @@ func runCompare(args []string) int {
 	}
 	// A source index so a prepared-vs-completion comparison can resolve the
 	// rejection to source, the way `trace --completion-file` does.
-	index := source.NewIndex()
-	for _, path := range debugInfo {
-		index.LoadDebugInfo(path)
-	}
-	for _, path := range damlYAML {
-		index.LoadDamlYAML(path)
-	}
-	for _, root := range sourceRoots {
-		index.LoadSourceRoot(root)
-	}
-	for _, path := range dar {
-		index.LoadDARInspect(path, orDefaultString(damlc, "dpm"))
-	}
+	index := buildSourceIndex(sourceFlags{
+		debugInfo: debugInfo, damlYAML: damlYAML, sourceRoots: sourceRoots, dar: dar,
+		damlc: orDefaultString(damlc, "dpm"),
+	}, os.Stderr)
 
 	fetch := traceFetcher{
 		ledgerURL: ledgerURL, scanURL: scanURL, readAs: readAs,

@@ -12,7 +12,6 @@ import (
 
 	"github.com/walnuthq/dpm-trace/internal/model"
 	"github.com/walnuthq/dpm-trace/internal/render"
-	"github.com/walnuthq/dpm-trace/internal/source"
 	"github.com/walnuthq/dpm-trace/internal/visualizer"
 )
 
@@ -310,27 +309,10 @@ func runTrace(args []string) int {
 	debugInfo = config.Strings(debugInfo, cfg, "DPM_TRACE_DEBUG_INFO", "debugInfoPaths", "debug_info_paths", "debugInfo", "debug_info")
 	damlc = config.String(damlc, cfg, "DPM_TRACE_DAMLC", "damlc")
 
-	index := source.NewIndex()
-	// Debug info first, then daml.yaml, then source roots, then DARs. The
-	// order is observable: ShortSourcePath strips the first matching root, and
-	// the summary prints roots in load order.
-	for _, path := range debugInfo {
-		index.LoadDebugInfo(path)
-	}
-	for _, path := range damlYAML {
-		index.LoadDamlYAML(path)
-	}
-	for _, root := range sourceRoot {
-		index.LoadSourceRoot(root)
-	}
-	// damlc inspect confirms a failure literal exists in the compiled package,
-	// so matches are labelled "damlc inspect: <module>" rather than the weaker
-	// "local source".
-	if len(dar) > 0 {
-		for _, path := range dar {
-			index.LoadDARInspect(path, orDefaultString(damlc, "dpm"))
-		}
-	}
+	index := buildSourceIndex(sourceFlags{
+		debugInfo: debugInfo, damlYAML: damlYAML, sourceRoots: sourceRoot, dar: dar,
+		damlc: orDefaultString(damlc, "dpm"),
+	}, os.Stderr)
 	color := render.ColorFromMode(colorMode, isTTY())
 
 	if completionFile != "" {
