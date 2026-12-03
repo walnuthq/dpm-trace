@@ -433,23 +433,31 @@ func commandBody(obj map[string]any, keys ...string) (map[string]any, bool) {
 	return nil, false
 }
 
-// summarizeArgs renders the first three fields in the order they were given.
-// Python iterates the dict, so --arg flag order is what shows.
+// summarizeArgs renders every field; model.Object keeps --arg flag order.
+// A field left out here reads as never sent.
 func summarizeArgs(value any) string {
 	args, ok := value.(*model.Object)
 	if !ok || args.Len() == 0 {
 		return ""
 	}
 	keys := args.Keys()
-	if len(keys) > 3 {
-		keys = keys[:3]
-	}
 	parts := make([]string, 0, len(keys))
 	for _, key := range keys {
 		item, _ := args.Get(key)
-		parts = append(parts, key+"="+FormatScalar(item, nil))
+		parts = append(parts, key+"="+argText(item))
 	}
 	return strings.Join(parts, "  ")
+}
+
+// argText shortens party ids, as the act-as line does; other values are
+// shown whole.
+func argText(value any) string {
+	if text, ok := value.(string); ok {
+		if _, _, isParty := SplitPartyID(text); isParty {
+			return ShortParty(text)
+		}
+	}
+	return FormatScalar(value, nil)
 }
 
 func orQuestion(value string) string {
