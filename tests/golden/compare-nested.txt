@@ -1,0 +1,12 @@
+$ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/nested-b.json --color never
+--- exit: 0
+--- stdout:
+✗ 1 difference (1 value)     kind: update-vs-update
+
+  A  update update-fi...  @ offset 101   (baseline)
+  B  update update-fi...  @ offset 202   (candidate)
+
+  Events
+    ~ create Counter:Counter                             inputHoldingCids[1]: 00020202...020202 → 00090909...090909, inputHoldingCids[3]: <missing> → 00040404...040404, meta.values.ref: order-17 → order-18 (+3 more; --full)
+
+  Context   read-as Alice::aaaaaaaa...000001   sync 2024-01-15T10:00:55Z

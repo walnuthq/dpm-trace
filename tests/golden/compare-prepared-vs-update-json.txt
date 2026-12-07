@@ -3,6 +3,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
 --- stdout:
 {
   "diff": {
+    "changes": [],
     "commandCount": {
       "prepared": 1,
       "updateRootEvents": 1

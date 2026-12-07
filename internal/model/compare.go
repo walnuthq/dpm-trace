@@ -184,11 +184,14 @@ func shortValue(value string, maxLen int) string {
 // JSON renders the comparison the way --print-json does. Built from maps so
 // encoding sorts keys, matching json.dumps(..., sort_keys=True).
 func (c *Comparison) JSON() map[string]any {
+	changes := []any{}
+	rowChanges(c.LeftRoots, c.RightRoots, &changes)
 	return map[string]any{
 		"kind":  c.Kind,
 		"left":  c.Left.json(),
 		"right": c.Right.json(),
 		"diff": map[string]any{
+			"changes": changes,
 			"eventCounts": map[string]any{
 				"left":  intMap(c.LeftCounts),
 				"right": intMap(c.RightCounts),

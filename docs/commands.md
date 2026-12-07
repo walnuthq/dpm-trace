@@ -273,6 +273,11 @@ are reported per event:
     ~ exercise Asset:Asset.Transfer    newOwner: Bob::1220bc0a... → Mallory::1220ffff...
 ```
 
+A change inside a record, a list or a variant is reported at its path, such as
+`terms.price.amount` or `inputHoldingCids[1]`. The compact view lists the first
+three changes of an event, then `(+N more; --full)`; `--full` lists all of them.
+`--print-json` lists every changed path under `diff.changes`.
+
 **Between a prepared command and a committed update:** the whole transaction,
 event by event. The prepared side is the transaction the participant computed,
 decoded from the artifact's `preparedTransaction`, so a difference in a child

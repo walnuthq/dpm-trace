@@ -1,0 +1,219 @@
+$ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/nested-b.json --print-json
+--- exit: 0
+--- stdout:
+{
+  "diff": {
+    "changes": [
+      {
+        "change": "changed",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": "000202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+        "path": "inputHoldingCids[1]",
+        "right": "000909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909"
+      },
+      {
+        "change": "added",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": null,
+        "path": "inputHoldingCids[3]",
+        "right": "000404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404"
+      },
+      {
+        "change": "changed",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": "order-17",
+        "path": "meta.values.ref",
+        "right": "order-18"
+      },
+      {
+        "change": "changed",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": "1.0000000000",
+        "path": "terms.fee.amount",
+        "right": "1.5000000000"
+      },
+      {
+        "change": "changed",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": "12.7500000000",
+        "path": "terms.price.amount",
+        "right": "13.0000000000"
+      },
+      {
+        "change": "changed",
+        "event": "create Counter:Counter",
+        "eventId": "#1:0",
+        "left": {
+          "tag": "Cash",
+          "value": {}
+        },
+        "path": "terms.settlement",
+        "right": {
+          "tag": "Delivery",
+          "value": {
+            "days": 2
+          }
+        }
+      }
+    ],
+    "eventCounts": {
+      "left": {
+        "archive": 0,
+        "assign": 0,
+        "create": 1,
+        "exercise": 0,
+        "other": 0,
+        "unassign": 0
+      },
+      "right": {
+        "archive": 0,
+        "assign": 0,
+        "create": 1,
+        "exercise": 0,
+        "other": 0,
+        "unassign": 0
+      }
+    },
+    "rootEvents": {
+      "left": [
+        {
+          "actingParties": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ],
+          "children": [],
+          "choice": null,
+          "contractId": "00aabbcc001122334455667788990011aabbcc0011223...",
+          "eventId": "#1:0",
+          "kind": "create",
+          "observers": [],
+          "reassignmentCounter": null,
+          "result": null,
+          "signatories": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ],
+          "sourceSynchronizer": null,
+          "targetSynchronizer": null,
+          "template": "pkg1aabb:Counter:Counter",
+          "value": {
+            "inputHoldingCids": [
+              "000101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+              "000202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+              "000303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303"
+            ],
+            "meta": {
+              "values": {
+                "ref": "order-17"
+              }
+            },
+            "owner": "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
+            "terms": {
+              "fee": {
+                "tag": "Flat",
+                "value": {
+                  "amount": "1.0000000000"
+                }
+              },
+              "price": {
+                "amount": "12.7500000000",
+                "currency": "USD"
+              },
+              "settlement": {
+                "tag": "Cash",
+                "value": {}
+              }
+            }
+          },
+          "valueLabel": "payload",
+          "witnesses": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ]
+        }
+      ],
+      "right": [
+        {
+          "actingParties": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ],
+          "children": [],
+          "choice": null,
+          "contractId": "00aabbcc001122334455667788990011aabbcc0011223...",
+          "eventId": "#1:0",
+          "kind": "create",
+          "observers": [],
+          "reassignmentCounter": null,
+          "result": null,
+          "signatories": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ],
+          "sourceSynchronizer": null,
+          "targetSynchronizer": null,
+          "template": "pkg1aabb:Counter:Counter",
+          "value": {
+            "inputHoldingCids": [
+              "000101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+              "000909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909",
+              "000303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303",
+              "000404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404"
+            ],
+            "meta": {
+              "values": {
+                "ref": "order-18"
+              }
+            },
+            "owner": "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
+            "terms": {
+              "fee": {
+                "tag": "Flat",
+                "value": {
+                  "amount": "1.5000000000"
+                }
+              },
+              "price": {
+                "amount": "13.0000000000",
+                "currency": "USD"
+              },
+              "settlement": {
+                "tag": "Delivery",
+                "value": {
+                  "days": 2
+                }
+              }
+            }
+          },
+          "valueLabel": "payload",
+          "witnesses": [
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+          ]
+        }
+      ]
+    },
+    "templatesOnlyInLeft": [],
+    "templatesOnlyInRight": []
+  },
+  "kind": "update-vs-update",
+  "left": {
+    "events": 1,
+    "offset": "101",
+    "readAs": [
+      "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+    ],
+    "recordTime": "2024-01-15T10:00:55Z",
+    "source": "ledger-json-api",
+    "updateId": "update-fixture-nested-a-0001"
+  },
+  "right": {
+    "events": 1,
+    "offset": "202",
+    "readAs": [
+      "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+    ],
+    "recordTime": "2024-01-15T10:00:55Z",
+    "source": "ledger-json-api",
+    "updateId": "update-fixture-nested-b-0002"
+  }
+}

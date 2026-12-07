@@ -286,9 +286,13 @@ func printArgumentFieldDiff(w io.Writer, cmd model.CommandRow, root model.Compar
 		for _, key := range differ {
 			a, aOK := commandObj.Get(key)
 			b, bOK := rootObj.Get(key)
-			fmt.Fprintf(w, "        %s:\n", key)
-			fmt.Fprintf(w, "          prepared:  %s\n", color.Apply(compactValue(missingOr(a, aOK)), "yellow"))
-			fmt.Fprintf(w, "          committed: %s\n", color.Apply(compactValue(missingOr(b, bOK)), "yellow"))
+			// One entry per changed leaf: a nested record printed whole on
+			// both sides hid which field moved.
+			for _, change := range model.ValueChanges(key, missingOr(a, aOK), missingOr(b, bOK)) {
+				fmt.Fprintf(w, "        %s:\n", change.Path)
+				fmt.Fprintf(w, "          prepared:  %s\n", color.Apply(diffValueText(change.Left, change.LeftOK), "yellow"))
+				fmt.Fprintf(w, "          committed: %s\n", color.Apply(diffValueText(change.Right, change.RightOK), "yellow"))
+			}
 		}
 	}
 	if len(match) > 0 {

@@ -3,6 +3,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
 --- stdout:
 {
   "diff": {
+    "changes": [],
     "eventCounts": {
       "left": {
         "archive": 0,
