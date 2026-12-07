@@ -341,7 +341,7 @@ func commandRowText(row model.CommandRow) string {
 	}
 	suffix := ""
 	if row.ContractID != "" {
-		suffix = " (" + row.ContractID + ")"
+		suffix = " (" + Short(row.ContractID, 48) + ")"
 	}
 	return label + " " + template + suffix
 }

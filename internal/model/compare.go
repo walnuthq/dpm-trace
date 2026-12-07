@@ -27,7 +27,7 @@ type CompareRow struct {
 	Kind                string
 	Template            string
 	Choice              string
-	ContractID          string // already truncated to 48, as Python stores it
+	ContractID          string // the full id, or "-" when absent; views shorten it
 	Value               any
 	ValueLabel          string
 	Result              any
@@ -120,7 +120,7 @@ func EventCompareRow(ev *Event, eventsByID map[string]*Event) CompareRow {
 		Kind:                ev.Kind,
 		Template:            ev.Template,
 		Choice:              ev.Choice,
-		ContractID:          shortValue(ev.ContractID, 48),
+		ContractID:          orDash(ev.ContractID),
 		Signatories:         ev.Signatories,
 		Observers:           ev.Observers,
 		Witnesses:           ev.Witnesses,
@@ -169,16 +169,13 @@ func templateDifference(a, b *Trace) []string {
 	return out
 }
 
-// shortValue mirrors render's Short but returns "" for empty, because Python
-// stores short(None, 48) as "-" only when rendering, not in the row itself.
-func shortValue(value string, maxLen int) string {
+// orDash keeps a contract id whole: the JSON output hands it to scripts, and a
+// truncated id matches nothing on the ledger.
+func orDash(value string) string {
 	if value == "" {
 		return "-"
 	}
-	if len(value) <= maxLen {
-		return value
-	}
-	return value[:maxLen-3] + "..."
+	return value
 }
 
 // JSON renders the comparison the way --print-json does. Built from maps so

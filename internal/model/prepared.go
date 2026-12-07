@@ -82,7 +82,7 @@ func CommandCompareRow(command *Object) CommandRow {
 			Kind:       KindExercise,
 			Template:   pickString(body, "templateId"),
 			Choice:     pickString(body, "choice"),
-			ContractID: shortValue(pickString(body, "contractId"), 48),
+			ContractID: orDash(pickString(body, "contractId")),
 			Value:      pick(body, "choiceArgument"),
 			ValueLabel: "choice argument",
 		}

@@ -514,7 +514,7 @@ func eventRowText(row model.CompareRow) string {
 		// "-" is the placeholder shortValue stores for an absent id, and it is
 		// still printed: a row reading "(-)" says the id was absent, where no
 		// suffix at all reads as "not applicable".
-		suffix = " (" + row.ContractID + ")"
+		suffix = " (" + Short(row.ContractID, 48) + ")"
 	}
 	return label + " " + template + suffix
 }
