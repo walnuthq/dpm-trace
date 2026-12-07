@@ -17,14 +17,12 @@ import (
 // compared against the root events, and the output says so.
 func PreparedUpdateComparison(w io.Writer, c *model.PreparedComparison, color Color, compact bool) {
 	var nValue, nOnlyA, nOnlyB int
-	var hasDifferences bool
 	if c.TreeCompared {
 		nValue, nOnlyA, nOnlyB = countEventDiffs(c.PreparedTree, c.CommittedTree)
-		hasDifferences = nValue+nOnlyA+nOnlyB > 0
 	} else {
 		nValue, nOnlyA, nOnlyB = countCommandEventDiffs(c.Commands, c.RootEvents)
-		hasDifferences = preparedUpdateHasDifferences(c.Commands, c.RootEvents)
 	}
+	hasDifferences := PreparedUpdateComparisonDiffers(c)
 
 	if !compact {
 		preparedUpdateFull(w, c, color, hasDifferences)
@@ -158,6 +156,16 @@ func preparedFieldDiff(w io.Writer, c *model.PreparedComparison, color Color) {
 	}
 	fmt.Fprintln(w, color.Apply("  child events not compared: "+c.TreeSkipped, "dim"))
 	fmt.Fprintln(w)
+}
+
+// PreparedUpdateComparisonDiffers reports whether the prepared transaction
+// and the committed update differ.
+func PreparedUpdateComparisonDiffers(c *model.PreparedComparison) bool {
+	if c.TreeCompared {
+		nValue, nOnlyA, nOnlyB := countEventDiffs(c.PreparedTree, c.CommittedTree)
+		return nValue+nOnlyA+nOnlyB > 0
+	}
+	return preparedUpdateHasDifferences(c.Commands, c.RootEvents)
 }
 
 // preparedUpdateHasDifferences ports prepared_update_has_differences.

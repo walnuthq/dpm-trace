@@ -79,17 +79,21 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 	}
 }
 
-func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
-	leftKeys := exactKeys(c.LeftRoots)
-	rightKeys := exactKeys(c.RightRoots)
+// UpdateComparisonDiffers reports whether two updates differ in any way the
+// verbose view reports: counts, event keys, templates or values.
+func UpdateComparisonDiffers(c *model.Comparison) bool {
 	// Keys carry kind, template, choice and contract id, so two events that
 	// match on all four but hold different values compared equal: a changed
 	// payload was reported as no visible differences.
 	nValue, nOnlyA, nOnlyB := countEventDiffs(c.LeftRoots, c.RightRoots)
-	hasDifferences := !equalCounts(c.LeftCounts, c.RightCounts) ||
-		!equalStringSlices(leftKeys, rightKeys) ||
+	return !equalCounts(c.LeftCounts, c.RightCounts) ||
+		!equalStringSlices(exactKeys(c.LeftRoots), exactKeys(c.RightRoots)) ||
 		len(c.TemplatesOnlyInLeft) > 0 || len(c.TemplatesOnlyInRight) > 0 ||
 		nValue+nOnlyA+nOnlyB > 0
+}
+
+func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
+	hasDifferences := UpdateComparisonDiffers(c)
 
 	fmt.Fprintln(w, color.Apply("DPM trace comparison", "bold"))
 	fmt.Fprintln(w, "  kind:   "+c.Kind)
