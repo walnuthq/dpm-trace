@@ -75,7 +75,8 @@ func runPrepare(args []string) int {
 			return 1
 		}
 		// Any other HTTP error body renders as a rejection, as in submit; only a
-		// connection failure or a 401/403 stays a plain error.
+		// connection failure stays a plain error, and so does a 401/403 under
+		// --print-json, the only case where authErr is set here.
 		body := ledger.ErrorBody(err)
 		if body == nil || authErr != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
