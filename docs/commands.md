@@ -175,9 +175,9 @@ rejection output — a submission that commits prints its update id and nothing
 else. An HTTP 401 or 403 is not a rejection: the participant refused the token
 or the user's rights before reading the command, so `submit` and `prepare` show
 the status and a hint instead of next steps, and exit 1 even with
-`--allow-fail`. `--export` writes the raw response, the submission's own JSON rather than
-a trace artifact, which is how a failure gets captured for `--completion-file`
-later.
+`--allow-fail`. `--export` writes the raw response, the submission's own JSON
+rather than a trace artifact, which is how a failure gets captured for
+`--completion-file` later.
 
 `prepare` and `submit` take the same command flags and the same flags that
 render a rejection: `-v`/`--verbose` (also spelled `--full`), `--log-file`,
