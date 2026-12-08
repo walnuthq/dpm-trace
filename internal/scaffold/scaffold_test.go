@@ -105,6 +105,34 @@ func TestInitSubstitutesPackageFields(t *testing.T) {
 	}
 }
 
+// lit and FileCheck match RUN:/CHECK: anywhere in a line, comments included,
+// so the scaffolded test must carry only the smoke check's pair.
+func TestExampleTestRunsOnlyTheSmokeCheck(t *testing.T) {
+	root := newPackage(t)
+	if _, err := Init(&bytes.Buffer{}, Options{Root: root}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "itests", "example.test"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var runs, checks []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.Contains(line, "RUN:") {
+			runs = append(runs, line)
+		}
+		if strings.Contains(line, "CHECK:") {
+			checks = append(checks, line)
+		}
+	}
+	if len(runs) != 1 || !strings.Contains(runs[0], "--explain-apis") {
+		t.Errorf("RUN lines = %q, want only the smoke check", runs)
+	}
+	if len(checks) != 1 || !strings.Contains(checks[0], "Ledger JSON API") {
+		t.Errorf("CHECK lines = %q, want only the smoke check", checks)
+	}
+}
+
 func TestInitRejectsNonPackage(t *testing.T) {
 	if _, err := Init(&bytes.Buffer{}, Options{Root: t.TempDir()}); err == nil {
 		t.Fatal("expected an error")
