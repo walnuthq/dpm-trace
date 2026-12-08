@@ -1,0 +1,25 @@
+$ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/nested-b.json --color never --full
+--- exit: 0
+--- stdout:
+DPM trace comparison
+  kind:   update-vs-update
+  result: visible differences found
+
+Updates
+  baseline:  update-fixture-nested-a-0001, offset 101, 1 events, read-as Alice::aaaaaaaa...000001
+  candidate: update-fixture-nested-b-0002, offset 202, 1 events, read-as Alice::aaaaaaaa...000001
+
+Event counts
+  create     1 -> 1   same
+  exercise   0 -> 0   same
+  archive    0 -> 0   same
+  other      0 -> 0   same
+
+Root events
+  [0] CREATE Counter:Counter (00aabbcc001122334455667788990011aabbcc0011223...) values differ
+      inputHoldingCids[1]: 00020202...020202 → 00090909...090909
+      inputHoldingCids[3]: <missing> → 00040404...040404
+      meta.values.ref: order-17 → order-18
+      terms.fee.amount: 1.0000000000 → 1.5000000000
+      terms.price.amount: 12.7500000000 → 13.0000000000
+      terms.settlement: Cash → Delivery {"days": 2}

@@ -42,6 +42,7 @@ func runCompare(args []string) int {
 		damlc              string
 		logFile            []string
 		printJSON          bool
+		exitCode           bool
 		full               bool
 		colorMode          = "auto"
 		completionUserID   string
@@ -63,6 +64,8 @@ func runCompare(args []string) int {
 		switch arg := args[i]; arg {
 		case "--print-json":
 			printJSON = true
+		case "--exit-code":
+			exitCode = true
 		case "--full":
 			full = true
 		case "--color":
@@ -260,7 +263,7 @@ func runCompare(args []string) int {
 	cfg, err := config.Load(configPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 	ledgerURL = config.String(ledgerURL, cfg, "DPM_TRACE_LEDGER_URL", "ledgerUrl", "ledger_url")
 	scanURL = config.String(scanURL, cfg, "DPM_TRACE_SCAN_URL", "scanUrl", "scan_url")
@@ -289,25 +292,23 @@ func runCompare(args []string) int {
 	}
 
 	if prepared != "" {
-		return runComparePrepared(prepared, update, completionFile, printJSON, full, colorMode, fetch, lookup, index, maxSourceLocations)
+		return runComparePrepared(prepared, update, completionFile, printJSON, full, exitCode, colorMode, fetch, lookup, index, maxSourceLocations)
 	}
 
 	if len(targets) != 2 {
-		// Matches cli.py verbatim, including the "error:" prefix and exit 1:
-		// run_compare reports this through the same path as any other failure.
 		fmt.Fprintln(os.Stderr, "error: usage: dpm trace compare <update-a> <update-b> or --prepared prepared.json --update <update-id>")
-		return 1
+		return 2
 	}
 
 	left, err := fetch.trace(targets[0])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 	right, err := fetch.trace(targets[1])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 
 	comparison := model.CompareTraces(left, right)
@@ -315,12 +316,21 @@ func runCompare(args []string) int {
 		encoded, err := model.Encode(comparison.JSON())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			return 1
+			return 2
 		}
 		fmt.Println(string(encoded))
-		return 0
+	} else {
+		render.UpdateComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full)
 	}
-	render.UpdateComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full)
+	return compareExit(exitCode, render.UpdateComparisonDiffers(comparison))
+}
+
+// compareExit follows diff: 1 for a difference only when --exit-code asks for
+// it; errors return 2 before reaching here.
+func compareExit(exitCode, differs bool) int {
+	if exitCode && differs {
+		return 1
+	}
 	return 0
 }
 
@@ -382,25 +392,25 @@ func extractUpdateID(target string) string {
 }
 
 // runComparePrepared compares a prepared command against a committed update.
-func runComparePrepared(preparedPath, update, completionFile string, printJSON, full bool, colorMode string, fetch traceFetcher, lookup completionLookup, index *source.Index, maxSourceLocations int) int {
+func runComparePrepared(preparedPath, update, completionFile string, printJSON, full, exitCode bool, colorMode string, fetch traceFetcher, lookup completionLookup, index *source.Index, maxSourceLocations int) int {
 	// --update wins when both are given, as run_compare checks args.update
 	// first. Reversing it silently runs a different comparison.
 	if update == "" && (completionFile != "" || lookup.commandID != "") {
-		return runComparePreparedCompletion(preparedPath, completionFile, printJSON, full, colorMode, lookup, index, maxSourceLocations)
+		return runComparePreparedCompletion(preparedPath, completionFile, printJSON, full, exitCode, colorMode, lookup, index, maxSourceLocations)
 	}
 	if update == "" {
 		fmt.Fprintln(os.Stderr, "error: --prepared needs --update, --command-id, or --completion-file")
-		return 1
+		return 2
 	}
 	artifact, err := model.LoadPreparedArtifact(preparedPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 	trace, err := fetch.trace(update)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 
 	comparison := model.ComparePreparedToTrace(artifact, trace)
@@ -408,22 +418,22 @@ func runComparePrepared(preparedPath, update, completionFile string, printJSON, 
 		encoded, err := model.Encode(comparison.JSON())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			return 1
+			return 2
 		}
 		fmt.Println(string(encoded))
-		return 0
+	} else {
+		render.PreparedUpdateComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full)
 	}
-	render.PreparedUpdateComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full)
-	return 0
+	return compareExit(exitCode, render.PreparedUpdateComparisonDiffers(comparison))
 }
 
 // runComparePreparedCompletion compares a prepared command against a captured
 // completion. Source diagnostics need internal/source and are not applied.
-func runComparePreparedCompletion(preparedPath, completionPath string, printJSON, full bool, colorMode string, lookup completionLookup, index *source.Index, maxSourceLocations int) int {
+func runComparePreparedCompletion(preparedPath, completionPath string, printJSON, full, exitCode bool, colorMode string, lookup completionLookup, index *source.Index, maxSourceLocations int) int {
 	prepared, err := model.LoadPreparedArtifact(preparedPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 
 	var completion *model.Completion
@@ -434,7 +444,7 @@ func runComparePreparedCompletion(preparedPath, completionPath string, printJSON
 	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		return 1
+		return 2
 	}
 	completion.Raw = model.AttachLogMatches(completion.Raw, lookup.logFile)
 
@@ -443,13 +453,15 @@ func runComparePreparedCompletion(preparedPath, completionPath string, printJSON
 		encoded, err := model.Encode(comparison.JSON())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			return 1
+			return 2
 		}
 		fmt.Println(string(encoded))
-		return 0
+	} else {
+		render.PreparedCompletionComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full, index, maxSourceLocations)
 	}
-	render.PreparedCompletionComparison(os.Stdout, comparison, render.ColorFromMode(colorMode, isTTY()), !full, index, maxSourceLocations)
-	return 0
+	// A failed or pending completion is not the committed transaction the
+	// prepared one promised.
+	return compareExit(exitCode, !comparison.CommittedUpdateAvailable)
 }
 
 // completionLookup resolves --command-id against a participant, for the

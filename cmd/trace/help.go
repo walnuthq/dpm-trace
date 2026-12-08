@@ -169,6 +169,7 @@ var compareFlags = []flagDoc{
 	{"--max-source-locations N", "Maximum diagnostics to resolve. Defaults to 5."},
 	{"-v, --verbose", "Verbose comparison instead of the compact view. Alias of --full."},
 	{"--print-json", "Print the comparison JSON and exit."},
+	{"--exit-code", "Exit 1 when the two sides differ or the completion did not commit. Errors exit 2."},
 	{"--color MODE", "auto, always or never. Defaults to auto."},
 	{"-h, --help", "Show this help."},
 }

@@ -1,10 +1,8 @@
 package render
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
-	"sort"
 	"strings"
 
 	"github.com/walnuthq/dpm-trace/internal/model"
@@ -79,17 +77,17 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 	}
 }
 
-func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
-	leftKeys := exactKeys(c.LeftRoots)
-	rightKeys := exactKeys(c.RightRoots)
-	// Keys carry kind, template, choice and contract id, so two events that
-	// match on all four but hold different values compared equal: a changed
-	// payload was reported as no visible differences.
+// UpdateComparisonDiffers reports whether two updates differ in an event, a
+// value or a stakeholder. Contract ids are not compared: two runs of the same
+// workflow create contracts with new ids, so counting them made --exit-code
+// fail a baseline check whose output said "no differences".
+func UpdateComparisonDiffers(c *model.Comparison) bool {
 	nValue, nOnlyA, nOnlyB := countEventDiffs(c.LeftRoots, c.RightRoots)
-	hasDifferences := !equalCounts(c.LeftCounts, c.RightCounts) ||
-		!equalStringSlices(leftKeys, rightKeys) ||
-		len(c.TemplatesOnlyInLeft) > 0 || len(c.TemplatesOnlyInRight) > 0 ||
-		nValue+nOnlyA+nOnlyB > 0
+	return nValue+nOnlyA+nOnlyB > 0
+}
+
+func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
+	hasDifferences := UpdateComparisonDiffers(c)
 
 	fmt.Fprintln(w, color.Apply("DPM trace comparison", "bold"))
 	fmt.Fprintln(w, "  kind:   "+c.Kind)
@@ -128,40 +126,75 @@ func compactEventLabel(row model.CompareRow) string {
 	return kind + " " + template
 }
 
-// changedFields lists every field whose value differs, as "key: a → b". A
-// payload that changed in three places was reported as one, because reading
-// only the first difference makes the rest invisible -- and which fields moved
-// is the question a comparison exists to answer.
+// changedFields lists every leaf that differs, as "path: a → b", so a change
+// deep in a record names the field that moved instead of printing the whole
+// record on both sides.
 func changedFields(lv, rv any) []string {
-	left, leftOK := lv.(*model.Object)
-	right, rightOK := rv.(*model.Object)
-	if !leftOK || !rightOK {
-		return nil
-	}
-	keys := map[string]bool{}
-	for _, key := range left.Keys() {
-		keys[key] = true
-	}
-	for _, key := range right.Keys() {
-		keys[key] = true
-	}
-	sorted := make([]string, 0, len(keys))
-	for key := range keys {
-		sorted = append(sorted, key)
-	}
-	sort.Strings(sorted)
+	return formatChanges(model.ValueChanges("", lv, rv))
+}
 
-	var changed []string
-	for _, key := range sorted {
-		a, aOK := left.Get(key)
-		b, bOK := right.Get(key)
-		if comparableEqual(a, b) {
-			continue
+func formatChanges(changes []model.ValueChange) []string {
+	out := make([]string, 0, len(changes))
+	for _, change := range changes {
+		path := change.Path
+		if path == "" {
+			path = "value"
 		}
-		changed = append(changed, fmt.Sprintf("%s: %s → %s",
-			key, compactValueOrMissing(a, aOK), compactValueOrMissing(b, bOK)))
+		out = append(out, fmt.Sprintf("%s: %s → %s",
+			path, diffValueText(change.Left, change.LeftOK), diffValueText(change.Right, change.RightOK)))
 	}
-	return changed
+	return out
+}
+
+// diffValueText renders one side of a change. Parties and contract ids keep
+// their head and tail, so two ids that differ only at the end still read as
+// different; a variant prints as its tag.
+func diffValueText(value any, present bool) string {
+	if !present {
+		return compactValue("<missing>")
+	}
+	switch v := value.(type) {
+	case string:
+		if _, _, isParty := SplitPartyID(v); isParty {
+			return ShortParty(v)
+		}
+		if isContractID(v) {
+			return v[:8] + "..." + v[len(v)-6:]
+		}
+	case *model.Object:
+		if tag, ok := model.VariantTag(v); ok {
+			inner, _ := v.Get("value")
+			if obj, isObj := inner.(*model.Object); inner == nil || (isObj && obj.Len() == 0) {
+				return tag
+			}
+			return tag + " " + compactValue(inner)
+		}
+	}
+	return compactValue(value)
+}
+
+// isContractID matches a Ledger API contract id: a long hex string with a
+// version prefix.
+func isContractID(value string) bool {
+	if len(value) < 66 || (!strings.HasPrefix(value, "00") && !strings.HasPrefix(value, "01")) {
+		return false
+	}
+	for _, r := range value {
+		if !strings.ContainsRune("0123456789abcdef", r) {
+			return false
+		}
+	}
+	return true
+}
+
+// compactChanges keeps the compact view to one readable line: the first
+// three changes, then how many more --full lists.
+func compactChanges(changed []string) string {
+	const limit = 3
+	if len(changed) <= limit {
+		return strings.Join(changed, ", ")
+	}
+	return fmt.Sprintf("%s (+%d more; --full)", strings.Join(changed[:limit], ", "), len(changed)-limit)
 }
 
 // changedRowFields lists every difference between two matched events: the
@@ -171,56 +204,40 @@ func changedFields(lv, rv any) []string {
 // comparison calls identical.
 func changedRowFields(left, right model.CompareRow) []string {
 	changed := changedFields(left.Value, right.Value)
-
-	if !comparableEqual(left.Result, right.Result) {
-		changed = append(changed, fmt.Sprintf("result: %s → %s",
-			compactValue(left.Result), compactValue(right.Result)))
-	}
-	for _, party := range []struct {
-		label       string
-		left, right []string
-	}{
-		{"signatories", left.Signatories, right.Signatories},
-		{"observers", left.Observers, right.Observers},
-		{"witnesses", left.Witnesses, right.Witnesses},
-		{"acting", left.ActingParties, right.ActingParties},
-	} {
-		if !equalStringSlices(party.left, party.right) {
-			changed = append(changed, fmt.Sprintf("%s: %s → %s",
-				party.label, partyListSummary(party.left), partyListSummary(party.right)))
-		}
-	}
-	for _, field := range []struct {
-		label       string
-		left, right string
-	}{
-		{"source synchronizer", left.SourceSynchronizer, right.SourceSynchronizer},
-		{"target synchronizer", left.TargetSynchronizer, right.TargetSynchronizer},
-	} {
-		if field.left != field.right {
-			changed = append(changed, fmt.Sprintf("%s: %s → %s",
-				field.label, orDash(Short(field.left, 40)), orDash(Short(field.right, 40))))
-		}
-	}
-	if !equalCounters(left.ReassignmentCounter, right.ReassignmentCounter) {
-		changed = append(changed, fmt.Sprintf("reassignment counter: %s → %s",
-			counterText(left.ReassignmentCounter), counterText(right.ReassignmentCounter)))
+	changed = append(changed, formatChanges(model.ValueChanges("result", left.Result, right.Result))...)
+	for _, change := range model.RowMetaChanges(left, right) {
+		label, l, r := metaChangeText(change)
+		changed = append(changed, fmt.Sprintf("%s: %s → %s", label, l, r))
 	}
 	return changed
 }
 
-func equalCounters(a, b *int64) bool {
-	if a == nil || b == nil {
-		return a == b
+// metaChangeText renders a stakeholder, synchronizer or counter change with
+// the labels the text views have always used.
+func metaChangeText(change model.ValueChange) (label, left, right string) {
+	parties := func(v any) string {
+		list, _ := v.([]string)
+		return partyListSummary(list)
 	}
-	return *a == *b
-}
-
-func counterText(v *int64) string {
-	if v == nil {
-		return "-"
+	text := func(v any) string {
+		if v == nil {
+			return "-"
+		}
+		return Short(fmt.Sprint(v), 40)
 	}
-	return fmt.Sprintf("%d", *v)
+	switch change.Path {
+	case "signatories", "observers", "witnesses":
+		return change.Path, parties(change.Left), parties(change.Right)
+	case "actingParties":
+		return "acting", parties(change.Left), parties(change.Right)
+	case "sourceSynchronizer":
+		return "source synchronizer", text(change.Left), text(change.Right)
+	case "targetSynchronizer":
+		return "target synchronizer", text(change.Left), text(change.Right)
+	case "reassignmentCounter":
+		return "reassignment counter", text(change.Left), text(change.Right)
+	}
+	return change.Path, text(change.Left), text(change.Right)
 }
 
 // eventValueAnnotation is the one-line form, for the compact view.
@@ -229,7 +246,7 @@ func eventValueAnnotation(lv, rv any) string {
 	if len(changed) == 0 {
 		return "values differ"
 	}
-	return strings.Join(changed, ", ")
+	return compactChanges(changed)
 }
 
 func rowAnnotation(left, right model.CompareRow) string {
@@ -237,7 +254,7 @@ func rowAnnotation(left, right model.CompareRow) string {
 	if len(changed) == 0 {
 		return "values differ"
 	}
-	return strings.Join(changed, ", ")
+	return compactChanges(changed)
 }
 
 func countEventDiffs(left, right []model.CompareRow) (nValue, nOnlyA, nOnlyB int) {
@@ -364,11 +381,20 @@ func printEventDiff(w io.Writer, left, right []model.CompareRow, sides diffSides
 			// "same" is about this event; a subtree below it can still differ,
 			// and saying nothing about that reported a changed transaction as
 			// unchanged.
-			label := "same"
-			if childValue, childOnlyA, childOnlyB := countEventDiffs(lr.Children, rr.Children); childValue+childOnlyA+childOnlyB > 0 {
-				label = "same, children differ"
+			// The same contract id says nothing about the values: an event
+			// whose payload changed was printed as "same".
+			changes := changedRowFields(lr, rr)
+			label, labelColor := "same", "green"
+			if len(changes) > 0 {
+				label, labelColor = "values differ", "yellow"
 			}
-			fmt.Fprintf(w, "  [%d] %-72s %s\n", i, eventRowText(lr), color.Apply(label, "green"))
+			if childValue, childOnlyA, childOnlyB := countEventDiffs(lr.Children, rr.Children); childValue+childOnlyA+childOnlyB > 0 {
+				label += ", children differ"
+			}
+			fmt.Fprintf(w, "  [%d] %-72s %s\n", i, eventRowText(lr), color.Apply(label, labelColor))
+			for _, change := range changes {
+				fmt.Fprintf(w, "      %s\n", color.Apply(change, "yellow"))
+			}
 			printChildDiff(w, lr.Children, rr.Children, sides, color)
 		case lok && rok && compareKey(lr) == compareKey(rr):
 			fmt.Fprintf(w, "  [%d] %-72s %s\n", i, eventRowText(lr), color.Apply("same shape", "yellow"))
@@ -471,7 +497,7 @@ func eventRowText(row model.CompareRow) string {
 		// "-" is the placeholder shortValue stores for an absent id, and it is
 		// still printed: a row reading "(-)" says the id was absent, where no
 		// suffix at all reads as "not applicable".
-		suffix = " (" + row.ContractID + ")"
+		suffix = " (" + Short(row.ContractID, 48) + ")"
 	}
 	return label + " " + template + suffix
 }
@@ -484,14 +510,6 @@ func exactKey(row model.CompareRow) string {
 	return compareKey(row) + "\x00" + row.ContractID
 }
 
-func exactKeys(rows []model.CompareRow) []string {
-	out := make([]string, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, exactKey(row))
-	}
-	return out
-}
-
 func rowAt(rows []model.CompareRow, i int) (model.CompareRow, bool) {
 	if i < len(rows) {
 		return rows[i], true
@@ -499,45 +517,9 @@ func rowAt(rows []model.CompareRow, i int) (model.CompareRow, bool) {
 	return model.CompareRow{}, false
 }
 
-// comparableEqual ports comparable_value's equality: numbers and strings
-// compare as strings, so 1 and "1" are the same value.
+// comparableEqual compares values the way compare reports them.
 func comparableEqual(a, b any) bool {
-	encodedA, errA := model.Encode(comparableValue(a))
-	encodedB, errB := model.Encode(comparableValue(b))
-	if errA != nil || errB != nil {
-		return fmt.Sprint(a) == fmt.Sprint(b)
-	}
-	return string(encodedA) == string(encodedB)
-}
-
-func comparableValue(value any) any {
-	switch v := value.(type) {
-	case *model.Object:
-		out := model.NewObject()
-		keys := v.Keys()
-		sort.Strings(keys)
-		for _, key := range keys {
-			item, _ := v.Get(key)
-			out.Set(key, comparableValue(item))
-		}
-		return out
-	case []any:
-		out := make([]any, 0, len(v))
-		for _, item := range v {
-			out = append(out, comparableValue(item))
-		}
-		return out
-	case nil:
-		return nil
-	case bool:
-		return v
-	case string:
-		return v
-	case json.Number:
-		return v.String()
-	default:
-		return fmt.Sprint(v)
-	}
+	return model.ComparableEqual(a, b)
 }
 
 // compactValue ports compact_value.
@@ -550,32 +532,6 @@ func compactValue(value any) string {
 		return Short(fmt.Sprint(value), 120)
 	}
 	return Short(encoded, 120)
-}
-
-func compactValueOrMissing(value any, present bool) string {
-	if !present {
-		return compactValue("<missing>")
-	}
-	// A party id is the value most likely to appear in a diff and the longest
-	// thing that can: printed whole, two of them push the change off the line.
-	if text, ok := value.(string); ok {
-		if _, _, isParty := SplitPartyID(text); isParty {
-			return ShortParty(text)
-		}
-	}
-	return compactValue(value)
-}
-
-func equalCounts(a, b map[string]int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for key, value := range a {
-		if b[key] != value {
-			return false
-		}
-	}
-	return true
 }
 
 func equalStringSlices(a, b []string) bool {

@@ -1,0 +1,35 @@
+# compare exits 0 by default, 1 with --exit-code when the sides differ or the
+# completion did not commit, and 2 on any error.
+# RUN: sh -c 'F=%root/tests/fixtures/compare; C=%root/tests/fixtures/child-diff; \
+# RUN:   for args in "$F/trace-a.json $F/trace-a.json" "$F/trace-a.json $F/trace-a-rerun.json" \
+# RUN:       "$F/trace-a.json $F/trace-b.json" \
+# RUN:       "--prepared $C/prepared.json --update $C/update-expected.json" \
+# RUN:       "--prepared $C/prepared.json --update $C/update-tampered.json" \
+# RUN:       "--prepared $F/prepared.json --completion-file $F/completion-ok.json" \
+# RUN:       "--prepared $F/prepared.json --completion-file $F/completion-fail.json"; do \
+# RUN:     %dpm compare $args > /dev/null; plain=$?; \
+# RUN:     %dpm compare $args --exit-code > /dev/null; flag=$?; \
+# RUN:     %dpm compare $args --exit-code --print-json > /dev/null; json=$?; \
+# RUN:     echo "plain=$plain flag=$flag json=$json"; \
+# RUN:   done; \
+# RUN:   %dpm compare $F/trace-a.json missing.json --exit-code 2> /dev/null; echo "missing=$?"; \
+# RUN:   %dpm compare $F/trace-a.json 2> /dev/null; echo "one-target=$?"; \
+# RUN:   %dpm compare --prepared $F/prepared.json 2> /dev/null; echo "no-update=$?"; \
+# RUN:   %dpm compare $F/trace-a.json $F/trace-b.json --no-such-flag 2> /dev/null; echo "bad-flag=$?"' \
+# RUN:   | FileCheck %s
+
+# update-vs-update: same; a rerun that only created a contract with a new id,
+# which is not a difference; different
+# CHECK:      plain=0 flag=0 json=0
+# CHECK-NEXT: plain=0 flag=0 json=0
+# CHECK-NEXT: plain=0 flag=1 json=1
+# prepared-vs-update: same, then a changed child event
+# CHECK-NEXT: plain=0 flag=0 json=0
+# CHECK-NEXT: plain=0 flag=1 json=1
+# prepared-vs-completion: committed, then failed
+# CHECK-NEXT: plain=0 flag=0 json=0
+# CHECK-NEXT: plain=0 flag=1 json=1
+# CHECK-NEXT: missing=2
+# CHECK-NEXT: one-target=2
+# CHECK-NEXT: no-update=2
+# CHECK-NEXT: bad-flag=2

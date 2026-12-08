@@ -3,6 +3,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
 --- stdout:
 {
   "diff": {
+    "changes": [],
     "commandCount": {
       "prepared": 1,
       "updateRootEvents": 1
@@ -33,7 +34,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
             "actingParties": [],
             "children": [],
             "choice": null,
-            "contractId": "00ccddee001122334455667788990011ccddee0011223...",
+            "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990022dd",
             "eventId": "#2:1",
             "kind": "create",
             "observers": [],
@@ -56,7 +57,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
           }
         ],
         "choice": "Transfer",
-        "contractId": "00ccddee001122334455667788990011ccddee0011223...",
+        "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990011cc",
         "eventId": "#2:0",
         "kind": "exercise",
         "observers": [

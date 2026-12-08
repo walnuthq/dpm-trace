@@ -1,0 +1,105 @@
+{
+  "schema": "dpm-trace/trace-artifact/v0",
+  "createdAt": "2024-01-15T10:01:00Z",
+  "kind": "committed-update",
+  "trace": {
+    "updateId": "update-fixture-nested-b-0002",
+    "source": "ledger-json-api",
+    "sourceUrl": "http://localhost:7575/v2/updates/update-by-id",
+    "projection": {
+      "source": "ledger-json-api",
+      "participantScoped": true,
+      "readAs": [
+        "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+      ],
+      "notGlobal": true,
+      "note": "Authorized participant projection. Private data outside these party rights is not available."
+    },
+    "recordTime": "2024-01-15T10:00:55Z",
+    "offset": "202",
+    "synchronizerId": "synchronizer::sync0000000000000000000000000000000000000000000001",
+    "rootEventIds": [
+      "#1:0"
+    ],
+    "eventsById": {
+      "#1:0": {
+        "eventId": "#1:0",
+        "kind": "create",
+        "template": "pkg1aabb:Counter:Counter",
+        "contractId": "00aabbcc001122334455667788990011aabbcc001122334455667788990011aa",
+        "choice": null,
+        "consuming": null,
+        "actingParties": [
+          "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+        ],
+        "witnesses": [
+          "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+        ],
+        "signatories": [
+          "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+        ],
+        "observers": [],
+        "childEventIds": [],
+        "payload": {
+          "owner": "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
+          "terms": {
+            "price": {
+              "amount": "13.0000000000",
+              "currency": "USD"
+            },
+            "settlement": {
+              "tag": "Delivery",
+              "value": {
+                "days": 2
+              }
+            },
+            "fee": {
+              "tag": "Flat",
+              "value": {
+                "amount": "1.5000000000"
+              }
+            }
+          },
+          "inputHoldingCids": [
+            "000101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+            "000909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909",
+            "000303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303",
+            "000404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404"
+          ],
+          "meta": {
+            "values": {
+              "ref": "order-18"
+            }
+          }
+        },
+        "argument": null,
+        "result": null
+      }
+    }
+  },
+  "participant": {
+    "ledgerUrl": "http://localhost:7575",
+    "scanUrl": null,
+    "readAs": [
+      "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+    ]
+  },
+  "packages": {
+    "available": false,
+    "packageIds": [
+      "pkg1aabb"
+    ],
+    "darPaths": [],
+    "debugInfoPaths": [],
+    "missingDarPaths": [],
+    "missingDebugInfoPaths": [],
+    "status": "package ids captured; package/source metadata must be supplied by local project or registry"
+  },
+  "privacy": {
+    "scope": "Authorized participant projection.",
+    "readAs": [
+      "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
+    ],
+    "missingPrivateDataPolicy": "private data outside this participant projection is not present in the artifact"
+  }
+}

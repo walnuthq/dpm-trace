@@ -279,3 +279,43 @@ func TestChangedRowFieldsCoversEveryCarriedField(t *testing.T) {
 		})
 	}
 }
+
+// Two contract ids that differ only at the end must still read as different;
+// cutting them at a fixed width printed the same prefix on both sides.
+func TestDiffValueTextKeepsContractIDTail(t *testing.T) {
+	a := "00" + strings.Repeat("ab", 67) + "01"
+	b := "00" + strings.Repeat("ab", 67) + "02"
+	if diffValueText(a, true) == diffValueText(b, true) {
+		t.Errorf("ids render the same: %q", diffValueText(a, true))
+	}
+	if got := diffValueText(a, true); len(got) > 20 {
+		t.Errorf("contract id not shortened: %q", got)
+	}
+}
+
+func TestCompactChangesCapsAtThree(t *testing.T) {
+	got := compactChanges([]string{"a: 1 → 2", "b: 1 → 2", "c: 1 → 2", "d: 1 → 2", "e: 1 → 2"})
+	if got != "a: 1 → 2, b: 1 → 2, c: 1 → 2 (+2 more; --full)" {
+		t.Errorf("got %q", got)
+	}
+}
+
+// The verbose prepared view printed a changed nested record whole on both
+// sides; it now lists each changed leaf.
+func TestArgumentFieldDiffListsNestedPaths(t *testing.T) {
+	decode := func(text string) any {
+		value, err := model.DecodeValue([]byte(text))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	cmd := model.CommandRow{Kind: model.KindCreate, Template: "pkg:M:T", Value: decode(`{"terms": {"price": "1", "ccy": "USD"}, "name": "x"}`)}
+	root := model.CompareRow{Kind: model.KindCreate, Template: "pkg:M:T", Value: decode(`{"terms": {"price": "2", "ccy": "USD"}, "name": "x"}`)}
+	var buf bytes.Buffer
+	printArgumentFieldDiff(&buf, cmd, root, Color{})
+	out := buf.String()
+	if !strings.Contains(out, "terms.price:") || strings.Contains(out, `"ccy"`) {
+		t.Errorf("nested change not listed by path:\n%s", out)
+	}
+}

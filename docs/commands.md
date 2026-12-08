@@ -257,6 +257,12 @@ dpm trace compare --prepared prepared.json --completion-file completion.json
 `-v` prints the verbose form; the default is compact. `--print-json` emits
 the comparison for scripting.
 
+`compare` exits 0 when it could compare, whatever it found. With `--exit-code`
+it exits 1 when the two sides differ or the completion did not commit, so it
+can fail a CI step on its own. Contract ids are not compared, because every
+run creates contracts with new ids. Errors (a missing file, an unreachable ledger, a
+bad flag) exit 2 with or without it.
+
 ### What can be compared
 
 **Between two committed transactions:** the event tree, contracts created and
@@ -267,6 +273,11 @@ are reported per event:
   Events
     ~ exercise Asset:Asset.Transfer    newOwner: Bob::1220bc0a... → Mallory::1220ffff...
 ```
+
+A change inside a record, a list or a variant is reported at its path, such as
+`terms.price.amount` or `inputHoldingCids[1]`. The compact view lists the first
+three changes of an event, then `(+N more; --full)`; `--full` lists all of them.
+`--print-json` lists every changed path under `diff.changes`.
 
 **Between a prepared command and a committed update:** the whole transaction,
 event by event. The prepared side is the transaction the participant computed,

@@ -82,7 +82,7 @@ func CommandCompareRow(command *Object) CommandRow {
 			Kind:       KindExercise,
 			Template:   pickString(body, "templateId"),
 			Choice:     pickString(body, "choice"),
-			ContractID: shortValue(pickString(body, "contractId"), 48),
+			ContractID: orDash(pickString(body, "contractId")),
 			Value:      pick(body, "choiceArgument"),
 			ValueLabel: "choice argument",
 		}
@@ -253,11 +253,18 @@ func (c *PreparedComparison) JSON() map[string]any {
 	for _, row := range c.Commands {
 		commands = append(commands, row.json())
 	}
+	changes := []any{}
+	if c.TreeCompared {
+		rowChanges(c.PreparedTree, c.CommittedTree, &changes)
+	} else {
+		commandChanges(c.Commands, c.RootEvents, &changes)
+	}
 	return map[string]any{
 		"kind":  c.Kind,
 		"left":  c.Left.json(),
 		"right": c.Right.json(),
 		"diff": map[string]any{
+			"changes": changes,
 			"commandCount": map[string]any{
 				"prepared":         c.PreparedLen,
 				"updateRootEvents": c.RootLen,

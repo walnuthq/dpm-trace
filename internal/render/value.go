@@ -305,14 +305,7 @@ func Short(value string, maxLen int) string {
 // ShortTemplate drops the package id from a package:module:entity template.
 // Ports short_template.
 func ShortTemplate(template string) string {
-	if template == "" {
-		return ""
-	}
-	parts := strings.Split(template, ":")
-	if len(parts) >= 3 {
-		return strings.Join(parts[1:], ":")
-	}
-	return template
+	return model.ShortTemplate(template)
 }
 
 // PackageFromTemplate returns the package id portion of a template, if any.

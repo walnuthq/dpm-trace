@@ -145,6 +145,25 @@ CASES: dict[str, list[str]] = {
         "--print-json",
     ],
 
+    # nested-b changes leaves deep in records, a list element, the list length,
+    # a variant's tag and a field inside a variant with the same tag. Each is
+    # reported by path; the compact view caps at three.
+    "compare-nested": [
+        "compare",
+        "tests/fixtures/compare/nested-a.json", "tests/fixtures/compare/nested-b.json",
+        "--color", "never",
+    ],
+    "compare-nested-full": [
+        "compare",
+        "tests/fixtures/compare/nested-a.json", "tests/fixtures/compare/nested-b.json",
+        "--color", "never", "--full",
+    ],
+    "compare-nested-json": [
+        "compare",
+        "tests/fixtures/compare/nested-a.json", "tests/fixtures/compare/nested-b.json",
+        "--print-json",
+    ],
+
     # ── failed submissions / source diagnostics ──────────────────────────────
     "completion-plain": [
         "--completion-file", "tests/fixtures/failed-with-source.completion.json",

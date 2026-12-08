@@ -3,6 +3,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
 --- stdout:
 {
   "diff": {
+    "changes": [],
     "eventCounts": {
       "left": {
         "archive": 0,
@@ -29,7 +30,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
           ],
           "children": [],
           "choice": null,
-          "contractId": "00aabbcc001122334455667788990011aabbcc0011223...",
+          "contractId": "00aabbcc001122334455667788990011aabbcc001122334455667788990011aa",
           "eventId": "#1:0",
           "kind": "create",
           "observers": [],
@@ -61,7 +62,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
               "actingParties": [],
               "children": [],
               "choice": null,
-              "contractId": "00ccddee001122334455667788990011ccddee0011223...",
+              "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990022dd",
               "eventId": "#2:1",
               "kind": "create",
               "observers": [],
@@ -84,7 +85,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
             }
           ],
           "choice": "Transfer",
-          "contractId": "00ccddee001122334455667788990011ccddee0011223...",
+          "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990011cc",
           "eventId": "#2:0",
           "kind": "exercise",
           "observers": [
