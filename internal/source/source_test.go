@@ -193,3 +193,21 @@ func TestFormatLocationIsRelativeAndOmitsColumnOne(t *testing.T) {
 		t.Errorf("got %q, want the column included", got)
 	}
 }
+
+// A DAR-bundled file has a different path from the file debug info names, but
+// the same module, so its lines still resolve to the choice.
+func TestEntityContainingMatchesDebugInfoByModule(t *testing.T) {
+	dir := filepath.Join("..", "..", "tests", "fixtures", "ambiguous-message")
+	data, err := os.ReadFile(filepath.Join(dir, "daml", "B.daml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix := NewIndex()
+	ix.addSourceLines("pkg.dar!/B.daml", splitLines(string(data)))
+	ix.LoadDebugInfo(filepath.Join(dir, "debug-info.json"))
+
+	kind, label, ok := ix.EntityContaining("pkg.dar!/B.daml", 21)
+	if !ok || kind != "choice" || label != "B:B.B_Two" {
+		t.Fatalf("EntityContaining = %q %q %v; want choice B:B.B_Two", kind, label, ok)
+	}
+}

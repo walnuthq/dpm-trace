@@ -409,8 +409,12 @@ func containsString(values []string, want string) bool {
 // Ports SourceIndex.entity_containing.
 func (ix *Index) EntityContaining(path string, line int) (kind, label string, ok bool) {
 	best := 0
+	module := ix.moduleOf(path)
 	consider := func(loc Location, entity string) {
-		if loc.Path != path || loc.Line <= 0 || loc.Line > line {
+		// A DAR-bundled file and the source file debug info names hold the same
+		// module under different paths.
+		sameFile := loc.Path == path || (module != "" && ix.moduleOf(loc.Path) == module)
+		if !sameFile || loc.Line <= 0 || loc.Line > line {
 			return
 		}
 		if best == 0 || loc.Line > best {
@@ -424,6 +428,15 @@ func (ix *Index) EntityContaining(path string, line int) (kind, label string, ok
 		consider(loc, "template")
 	}
 	return kind, label, ok
+}
+
+// moduleOf returns the module a loaded file declares. Files read for debug info
+// are not in fileModules, so it falls back to their text.
+func (ix *Index) moduleOf(path string) string {
+	if module, ok := ix.fileModules[path]; ok {
+		return module
+	}
+	return damlModuleName(ix.files[path])
 }
 
 // ModuleFiles returns the loaded files declaring a module, in load order.

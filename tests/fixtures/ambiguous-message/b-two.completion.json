@@ -1,0 +1,20 @@
+{
+  "cause": "Interpretation error: Error: User failure: UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed (error category 9): not allowed",
+  "code": "DAML_FAILURE",
+  "context": {
+    "category": "9",
+    "commands": "{readAs: [], deduplicationPeriod: {duration: 'PT168H'}, submittedAt: '2026-12-08T18:37:26.295470Z', submissionId: 'd801f3fb-bbf5-42bd-b113-a2515a3bd0ad', actAs: ['Alice::122012942d28eb489d9c1a76949f84498e628961941446d9c52f21dba2d1801e470f'], commandId: 'b-two-not-allowed', userId: 'participant_admin', workflowId: }",
+    "definite_answer": "false",
+    "error_id": "UNHANDLED_EXCEPTION/DA.Exception.AssertionFailed:AssertionFailed",
+    "exercise_trace": "    in choice 2b3de1d0:B:B:B_Two on contract 002b491693 (#0)\n    in exercise command 2b3de1d0:B:B:B_Two on contract 002b491693.\n",
+    "participant": "'sandbox'",
+    "tid": "652ea27b7b5dfc35d1ba397faccdcb29"
+  },
+  "correlationId": "d801f3fb-bbf5-42bd-b113-a2515a3bd0ad",
+  "definiteAnswer": null,
+  "errorCategory": 9,
+  "grpcCodeValue": 9,
+  "resources": [],
+  "retryInfo": null,
+  "traceId": "652ea27b7b5dfc35d1ba397faccdcb29"
+}

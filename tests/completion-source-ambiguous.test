@@ -1,0 +1,17 @@
+# The same assertMsg text sits in three choices. The rejection names the
+# failing choice in exercise_trace but no source line: without debug info the
+# output lists all three and says why; with it, only the one in B_Two is left.
+# RUN: %dpm --completion-file %root/tests/fixtures/ambiguous-message/b-two.completion.json --daml-yaml %root/tests/fixtures/ambiguous-message/daml.yaml --color never | FileCheck %s --check-prefix=PLAIN
+# RUN: %dpm --completion-file %root/tests/fixtures/ambiguous-message/b-two.completion.json --daml-yaml %root/tests/fixtures/ambiguous-message/daml.yaml --debug-info %root/tests/fixtures/ambiguous-message/debug-info.json --color never | FileCheck %s --check-prefix=DEBUG
+
+# PLAIN: Source diagnostics
+# PLAIN-NEXT: (3 places contain this error message. The rejection has no source line and no --debug-info was given, so the exact failing line is unknown.)
+# PLAIN: A.daml:14:20
+# PLAIN: B.daml:14:20
+# PLAIN: B.daml:21:20
+
+# DEBUG: Source diagnostics
+# DEBUG-NEXT: {{^}}  B.daml:21:20
+# DEBUG-NEXT: basis: local source, in choice B:B.B_Two by debug info
+# DEBUG-NOT: places contain this error message
+# DEBUG-NOT: .daml:14:
