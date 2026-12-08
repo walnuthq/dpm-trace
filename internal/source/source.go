@@ -264,7 +264,7 @@ func (ix *Index) findText(text, label string, paths []string, limit int) []Locat
 func (ix *Index) Snippet(loc Location, radius int) string {
 	lines, ok := ix.files[loc.Path]
 	if !ok || len(lines) == 0 {
-		return FormatPath(loc)
+		return ix.FormatLocation(loc)
 	}
 	start := loc.Line - radius
 	if start < 1 {
@@ -290,17 +290,36 @@ func (ix *Index) Snippet(loc Location, radius int) string {
 			rendered = append(rendered, strings.Repeat(" ", utf8.RuneCountInString(prefix)+loc.Column-1)+"^")
 		}
 	}
-	return FormatPath(loc) + "\n" + strings.Join(rendered, "\n")
+	return ix.FormatLocation(loc) + "\n" + strings.Join(rendered, "\n")
 }
 
-// FormatPath renders "path:line", adding the column only when it is meaningful.
-// A column of 1 usually means "start of line" rather than a resolved position.
-// Ports format_source_path.
-func FormatPath(loc Location) string {
-	if loc.Column > 1 {
-		return fmt.Sprintf("%s:%d:%d", loc.Path, loc.Line, loc.Column)
+// RelPath renders a path relative to the first loaded source root that holds
+// it, falling back to the base name, so output never carries a local
+// directory. A file bundled in a DAR keeps the DAR's name: "app.dar!/Main.daml".
+func (ix *Index) RelPath(path string) string {
+	if ix != nil {
+		for _, root := range ix.Roots {
+			if strings.HasPrefix(path, root+"!/") {
+				return filepath.Base(root) + path[len(root):]
+			}
+			if strings.HasPrefix(path, root+"/") {
+				return path[len(root)+1:]
+			}
+		}
 	}
-	return fmt.Sprintf("%s:%d", loc.Path, loc.Line)
+	if i := strings.LastIndex(path, "/"); i >= 0 {
+		return path[i+1:]
+	}
+	return path
+}
+
+// FormatLocation renders "path:line[:column]" with the path from RelPath. A
+// column of 1 usually means "start of line", so it is left out.
+func (ix *Index) FormatLocation(loc Location) string {
+	if loc.Column > 1 {
+		return fmt.Sprintf("%s:%d:%d", ix.RelPath(loc.Path), loc.Line, loc.Column)
+	}
+	return fmt.Sprintf("%s:%d", ix.RelPath(loc.Path), loc.Line)
 }
 
 var needlePatterns = []*regexp.Regexp{

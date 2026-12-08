@@ -12,7 +12,7 @@ DPM trace completion
   trace:      no committed transaction tree is available for this completion
 
 Source diagnostics
-  <root>/tests/fixtures/source-pkg/FailureDemo.daml:20:18
+  FailureDemo.daml:20:18
   basis: local source
     18 |           abort "Withdrawal amount must be positive"
     19 |         else if amount > balance then

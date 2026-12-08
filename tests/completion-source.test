@@ -5,7 +5,7 @@
 # CHECK: status:     FAILED_PRECONDITION
 # CHECK: message:    Insufficient balance
 # CHECK: Source diagnostics
-# CHECK: FailureDemo.daml:20:18
+# CHECK: {{^}}  FailureDemo.daml:20:18
 # CHECK: basis: local source
 # CHECK: abort "Insufficient balance"
 # CHECK: ^

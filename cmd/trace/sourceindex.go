@@ -20,7 +20,7 @@ const darOnlyNote = "note: --dar bundles no Daml sources; pass --daml-yaml or --
 const darHelp = "Local DAR. Shows source lines from the sources it bundles, verified with damlc inspect. Repeatable."
 
 // buildSourceIndex loads debug info, then daml.yaml, then source roots, then
-// DARs. The order is observable: ShortSourcePath strips the first matching
+// DARs. The order is observable: Index.RelPath strips the first matching
 // root, the summary prints roots in load order, and a module loaded from disk
 // wins over the same module bundled in a DAR. Notes go to warn.
 func buildSourceIndex(f sourceFlags, warn io.Writer) *source.Index {

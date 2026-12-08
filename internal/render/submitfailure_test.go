@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -154,19 +155,18 @@ func TestFormatCommandSummary(t *testing.T) {
 	}
 }
 
-// Only the first three arguments are shown, in the order they were given --
-// --arg flag order is what a user recognises.
-func TestSummarizeArgsCapsAtThree(t *testing.T) {
+// Every argument is shown, in --arg flag order, with party ids shortened.
+func TestSummarizeArgsShowsEveryField(t *testing.T) {
+	party := "Issuer::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
 	args := model.NewObject()
-	for _, key := range []string{"one", "two", "three", "four"} {
-		args.Set(key, key)
-	}
+	args.Set("issuer", party)
+	args.Set("owner", party)
+	args.Set("name", "GOLD")
+	args.Set("quantity", json.Number("0"))
 	got := summarizeArgs(args)
-	if strings.Contains(got, "four") {
-		t.Errorf("more than three arguments rendered: %q", got)
-	}
-	if strings.Index(got, "one") > strings.Index(got, "two") {
-		t.Errorf("arguments reordered: %q", got)
+	want := "issuer=Issuer::12202128...15db55  owner=Issuer::12202128...15db55  name=GOLD  quantity=0"
+	if got != want {
+		t.Errorf("summarizeArgs = %q, want %q", got, want)
 	}
 	if got := summarizeArgs(model.NewObject()); got != "" {
 		t.Errorf("empty arguments rendered %q", got)
