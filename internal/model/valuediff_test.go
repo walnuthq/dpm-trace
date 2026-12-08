@@ -102,3 +102,21 @@ func TestComparisonJSONListsChanges(t *testing.T) {
 		t.Errorf("entry = %v", entry)
 	}
 }
+
+// A stakeholder change is reported in the JSON as it is in the text views, and
+// "field" keeps it apart from a payload field with the same name.
+func TestComparisonJSONListsStakeholderChanges(t *testing.T) {
+	row := func(observers ...string) CompareRow {
+		return CompareRow{EventID: "#1:0", Kind: KindCreate, Template: "pkg:M:T",
+			Value: decodeForTest(t, `{"observers": 1}`), Observers: observers}
+	}
+	c := &Comparison{LeftRoots: []CompareRow{row()}, RightRoots: []CompareRow{row("Bob::1220")}}
+	changes := c.JSON()["diff"].(map[string]any)["changes"].([]any)
+	if len(changes) != 1 {
+		t.Fatalf("changes = %v, want the observers change", changes)
+	}
+	entry := changes[0].(map[string]any)
+	if entry["field"] != "observers" || entry["path"] != "observers" {
+		t.Errorf("entry = %v", entry)
+	}
+}

@@ -3,6 +3,7 @@ package model
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -27,9 +28,8 @@ func ValueChanges(path string, left, right any) []ValueChange {
 }
 
 func collectValueChanges(path string, left any, leftOK bool, right any, rightOK bool, out *[]ValueChange) {
-	if leftOK && rightOK && ComparableEqual(left, right) {
-		return
-	}
+	// Containers recurse and only leaves are compared: checking equality at
+	// every level re-encoded each subtree once per ancestor.
 	if leftOK && rightOK {
 		leftObj, leftIsObj := left.(*Object)
 		rightObj, rightIsObj := right.(*Object)
@@ -70,10 +70,15 @@ func collectValueChanges(path string, left any, leftOK bool, right any, rightOK 
 			return
 		}
 	}
+	if leftOK && rightOK && ComparableEqual(left, right) {
+		return
+	}
 	*out = append(*out, ValueChange{Path: path, Left: left, Right: right, LeftOK: leftOK, RightOK: rightOK})
 }
 
 // VariantTag reports whether obj is a Ledger API variant, {"tag", "value"}.
+// The JSON carries no type information, so a record with exactly a text field
+// tag and a field value is taken for a variant too.
 func VariantTag(obj *Object) (string, bool) {
 	if obj == nil || obj.Len() != 2 {
 		return "", false
@@ -174,8 +179,44 @@ func eventLabel(kind, template, choice string) string {
 	return label
 }
 
-// rowChanges lists the value and result changes of paired events, children
-// included. Events pair by position and key, as the text views pair them.
+// RowMetaChanges lists the differences between two paired events outside
+// their value and result: stakeholders, synchronizers and the reassignment
+// counter. Each change's Path is the field's JSON name.
+func RowMetaChanges(left, right CompareRow) []ValueChange {
+	var out []ValueChange
+	for _, party := range []struct {
+		name        string
+		left, right []string
+	}{
+		{"signatories", left.Signatories, right.Signatories},
+		{"observers", left.Observers, right.Observers},
+		{"witnesses", left.Witnesses, right.Witnesses},
+		{"actingParties", left.ActingParties, right.ActingParties},
+	} {
+		if !slices.Equal(party.left, party.right) {
+			out = append(out, ValueChange{Path: party.name, Left: stringsJSON(party.left), Right: stringsJSON(party.right), LeftOK: true, RightOK: true})
+		}
+	}
+	for _, field := range []struct {
+		name        string
+		left, right string
+	}{
+		{"sourceSynchronizer", left.SourceSynchronizer, right.SourceSynchronizer},
+		{"targetSynchronizer", left.TargetSynchronizer, right.TargetSynchronizer},
+	} {
+		if field.left != field.right {
+			out = append(out, ValueChange{Path: field.name, Left: nilIfBlank(field.left), Right: nilIfBlank(field.right), LeftOK: true, RightOK: true})
+		}
+	}
+	if l, r := int64OrNil(left.ReassignmentCounter), int64OrNil(right.ReassignmentCounter); l != r {
+		out = append(out, ValueChange{Path: "reassignmentCounter", Left: l, Right: r, LeftOK: true, RightOK: true})
+	}
+	return out
+}
+
+// rowChanges lists every change of paired events, children included, as the
+// text views report them. Events pair by position and key, as those views
+// pair them.
 func rowChanges(left, right []CompareRow, out *[]any) {
 	for i := 0; i < min(len(left), len(right)); i++ {
 		l, r := left[i], right[i]
@@ -183,8 +224,11 @@ func rowChanges(left, right []CompareRow, out *[]any) {
 			continue
 		}
 		label := eventLabel(l.Kind, l.Template, l.Choice)
-		appendChanges(out, l.EventID, label, ValueChanges("", l.Value, r.Value))
-		appendChanges(out, l.EventID, label, ValueChanges("result", l.Result, r.Result))
+		appendChanges(out, l.EventID, label, "value", ValueChanges("", l.Value, r.Value))
+		appendChanges(out, l.EventID, label, "result", ValueChanges("result", l.Result, r.Result))
+		for _, change := range RowMetaChanges(l, r) {
+			appendChanges(out, l.EventID, label, change.Path, []ValueChange{change})
+		}
 		rowChanges(l.Children, r.Children, out)
 	}
 }
@@ -197,11 +241,13 @@ func commandChanges(commands []CommandRow, roots []CompareRow, out *[]any) {
 		if eventKey(c.Kind, c.Template, c.Choice) != eventKey(r.Kind, r.Template, r.Choice) {
 			continue
 		}
-		appendChanges(out, r.EventID, eventLabel(c.Kind, c.Template, c.Choice), ValueChanges("", c.Value, r.Value))
+		appendChanges(out, r.EventID, eventLabel(c.Kind, c.Template, c.Choice), "value", ValueChanges("", c.Value, r.Value))
 	}
 }
 
-func appendChanges(out *[]any, eventID, label string, changes []ValueChange) {
+// appendChanges adds JSON entries. field says which part of the event changed,
+// so a payload field named like a stakeholder list is not mistaken for one.
+func appendChanges(out *[]any, eventID, label, field string, changes []ValueChange) {
 	for _, change := range changes {
 		path := change.Path
 		if path == "" {
@@ -218,6 +264,7 @@ func appendChanges(out *[]any, eventID, label string, changes []ValueChange) {
 		entry := map[string]any{
 			"eventId": eventID,
 			"event":   label,
+			"field":   field,
 			"path":    path,
 			"change":  kind,
 			"left":    nil,

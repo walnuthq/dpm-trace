@@ -77,17 +77,13 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 	}
 }
 
-// UpdateComparisonDiffers reports whether two updates differ in any way the
-// verbose view reports: counts, event keys, templates or values.
+// UpdateComparisonDiffers reports whether two updates differ in an event, a
+// value or a stakeholder. Contract ids are not compared: two runs of the same
+// workflow create contracts with new ids, so counting them made --exit-code
+// fail a baseline check whose output said "no differences".
 func UpdateComparisonDiffers(c *model.Comparison) bool {
-	// Keys carry kind, template, choice and contract id, so two events that
-	// match on all four but hold different values compared equal: a changed
-	// payload was reported as no visible differences.
 	nValue, nOnlyA, nOnlyB := countEventDiffs(c.LeftRoots, c.RightRoots)
-	return !equalCounts(c.LeftCounts, c.RightCounts) ||
-		!equalStringSlices(exactKeys(c.LeftRoots), exactKeys(c.RightRoots)) ||
-		len(c.TemplatesOnlyInLeft) > 0 || len(c.TemplatesOnlyInRight) > 0 ||
-		nValue+nOnlyA+nOnlyB > 0
+	return nValue+nOnlyA+nOnlyB > 0
 }
 
 func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
@@ -208,53 +204,40 @@ func compactChanges(changed []string) string {
 // comparison calls identical.
 func changedRowFields(left, right model.CompareRow) []string {
 	changed := changedFields(left.Value, right.Value)
-
 	changed = append(changed, formatChanges(model.ValueChanges("result", left.Result, right.Result))...)
-	for _, party := range []struct {
-		label       string
-		left, right []string
-	}{
-		{"signatories", left.Signatories, right.Signatories},
-		{"observers", left.Observers, right.Observers},
-		{"witnesses", left.Witnesses, right.Witnesses},
-		{"acting", left.ActingParties, right.ActingParties},
-	} {
-		if !equalStringSlices(party.left, party.right) {
-			changed = append(changed, fmt.Sprintf("%s: %s → %s",
-				party.label, partyListSummary(party.left), partyListSummary(party.right)))
-		}
-	}
-	for _, field := range []struct {
-		label       string
-		left, right string
-	}{
-		{"source synchronizer", left.SourceSynchronizer, right.SourceSynchronizer},
-		{"target synchronizer", left.TargetSynchronizer, right.TargetSynchronizer},
-	} {
-		if field.left != field.right {
-			changed = append(changed, fmt.Sprintf("%s: %s → %s",
-				field.label, orDash(Short(field.left, 40)), orDash(Short(field.right, 40))))
-		}
-	}
-	if !equalCounters(left.ReassignmentCounter, right.ReassignmentCounter) {
-		changed = append(changed, fmt.Sprintf("reassignment counter: %s → %s",
-			counterText(left.ReassignmentCounter), counterText(right.ReassignmentCounter)))
+	for _, change := range model.RowMetaChanges(left, right) {
+		label, l, r := metaChangeText(change)
+		changed = append(changed, fmt.Sprintf("%s: %s → %s", label, l, r))
 	}
 	return changed
 }
 
-func equalCounters(a, b *int64) bool {
-	if a == nil || b == nil {
-		return a == b
+// metaChangeText renders a stakeholder, synchronizer or counter change with
+// the labels the text views have always used.
+func metaChangeText(change model.ValueChange) (label, left, right string) {
+	parties := func(v any) string {
+		list, _ := v.([]string)
+		return partyListSummary(list)
 	}
-	return *a == *b
-}
-
-func counterText(v *int64) string {
-	if v == nil {
-		return "-"
+	text := func(v any) string {
+		if v == nil {
+			return "-"
+		}
+		return Short(fmt.Sprint(v), 40)
 	}
-	return fmt.Sprintf("%d", *v)
+	switch change.Path {
+	case "signatories", "observers", "witnesses":
+		return change.Path, parties(change.Left), parties(change.Right)
+	case "actingParties":
+		return "acting", parties(change.Left), parties(change.Right)
+	case "sourceSynchronizer":
+		return "source synchronizer", text(change.Left), text(change.Right)
+	case "targetSynchronizer":
+		return "target synchronizer", text(change.Left), text(change.Right)
+	case "reassignmentCounter":
+		return "reassignment counter", text(change.Left), text(change.Right)
+	}
+	return change.Path, text(change.Left), text(change.Right)
 }
 
 // eventValueAnnotation is the one-line form, for the compact view.
@@ -527,14 +510,6 @@ func exactKey(row model.CompareRow) string {
 	return compareKey(row) + "\x00" + row.ContractID
 }
 
-func exactKeys(rows []model.CompareRow) []string {
-	out := make([]string, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, exactKey(row))
-	}
-	return out
-}
-
 func rowAt(rows []model.CompareRow, i int) (model.CompareRow, bool) {
 	if i < len(rows) {
 		return rows[i], true
@@ -571,18 +546,6 @@ func compactValueOrMissing(value any, present bool) string {
 		}
 	}
 	return compactValue(value)
-}
-
-func equalCounts(a, b map[string]int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for key, value := range a {
-		if b[key] != value {
-			return false
-		}
-	}
-	return true
 }
 
 func equalStringSlices(a, b []string) bool {

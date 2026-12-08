@@ -8,6 +8,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "changed",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": "000202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
         "path": "inputHoldingCids[1]",
         "right": "000909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909"
@@ -16,6 +17,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "added",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": null,
         "path": "inputHoldingCids[3]",
         "right": "000404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404"
@@ -24,6 +26,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "changed",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": "order-17",
         "path": "meta.values.ref",
         "right": "order-18"
@@ -32,6 +35,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "changed",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": "1.0000000000",
         "path": "terms.fee.amount",
         "right": "1.5000000000"
@@ -40,6 +44,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "changed",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": "12.7500000000",
         "path": "terms.price.amount",
         "right": "13.0000000000"
@@ -48,6 +53,7 @@ $ dpm trace compare tests/fixtures/compare/nested-a.json tests/fixtures/compare/
         "change": "changed",
         "event": "create Counter:Counter",
         "eventId": "#1:0",
+        "field": "value",
         "left": {
           "tag": "Cash",
           "value": {}
