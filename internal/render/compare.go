@@ -534,20 +534,6 @@ func compactValue(value any) string {
 	return Short(encoded, 120)
 }
 
-func compactValueOrMissing(value any, present bool) string {
-	if !present {
-		return compactValue("<missing>")
-	}
-	// A party id is the value most likely to appear in a diff and the longest
-	// thing that can: printed whole, two of them push the change off the line.
-	if text, ok := value.(string); ok {
-		if _, _, isParty := SplitPartyID(text); isParty {
-			return ShortParty(text)
-		}
-	}
-	return compactValue(value)
-}
-
 func equalStringSlices(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
