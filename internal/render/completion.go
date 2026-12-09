@@ -340,8 +340,12 @@ func rejection(w io.Writer, title string, c *model.Completion, request map[strin
 	const col = 52
 	locations, capped := CompletionSourceDiagnostics(c, index, maxSourceLocations)
 	if len(locations) > 0 {
-		// The submitted command names the choice, so the hint needs no tooling.
-		entityKind, entityName := EntityFromRequest(request)
+		// The submitted command names the choice, so the hint needs no tooling;
+		// with several matches the first is not known to be in it.
+		var entityKind, entityName string
+		if len(locations) == 1 {
+			entityKind, entityName = EntityFromRequest(request)
+		}
 		fmt.Fprintf(w, "  %-*s (best match first)\n", col, "Where")
 		fmt.Fprintln(w, IndentText(RenderLocationInline(locations[0], index, color, entityKind, entityName)))
 		rest := locations[1:]
@@ -363,6 +367,7 @@ func rejection(w io.Writer, title string, c *model.Completion, request map[strin
 				suffix = fmt.Sprintf("  (+%d more; --full to expand)", extra)
 			}
 			fmt.Fprintf(w, "    also: %s%s\n", strings.Join(also, ", "), suffix)
+			fmt.Fprintf(w, "    %s\n", color.Apply(ambiguityNote(len(locations), capped, index.HasDebugInfo()), "gray"))
 		}
 		fmt.Fprintln(w)
 	}

@@ -1,0 +1,21 @@
+module B where
+
+template B
+  with
+    owner : Party
+  where
+    signatory owner
+
+    choice B_One : ()
+      with
+        ok : Bool
+      controller owner
+      do
+        assertMsg "not allowed" ok
+
+    choice B_Two : ()
+      with
+        ok : Bool
+      controller owner
+      do
+        assertMsg "not allowed" ok

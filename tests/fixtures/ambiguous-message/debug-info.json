@@ -1,0 +1,22 @@
+{
+  "schema": "daml-debug-info/v1",
+  "packageId": "2b3de1d0c5f40fd2c8d16a1497187482cda704349b5632ef144e49a5123bb663",
+  "sourceRoot": "daml",
+  "files": [
+    {
+      "path": "A.daml",
+      "entities": [
+        { "qualifiedName": "A:A", "kind": "template", "startLine": 3 },
+        { "qualifiedName": "A:A.A_Check", "kind": "choice", "startLine": 9 }
+      ]
+    },
+    {
+      "path": "B.daml",
+      "entities": [
+        { "qualifiedName": "B:B", "kind": "template", "startLine": 3 },
+        { "qualifiedName": "B:B.B_One", "kind": "choice", "startLine": 9 },
+        { "qualifiedName": "B:B.B_Two", "kind": "choice", "startLine": 16 }
+      ]
+    }
+  ]
+}

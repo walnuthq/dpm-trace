@@ -194,3 +194,56 @@ func TestCommandBodyPrefersTheFirstMatchingKey(t *testing.T) {
 		t.Error("matched a key that is not present")
 	}
 }
+
+// One message in several choices: the compact view lists them and says the
+// completion cannot tell which one failed.
+func TestSubmitFailureSaysWhenTheMessageIsAmbiguous(t *testing.T) {
+	c := loadCompletion(t, "tests/fixtures/ambiguous-message/b-two.completion.json")
+	index := source.NewIndex()
+	index.LoadDamlYAML(filepath.Join("..", "..", "tests", "fixtures", "ambiguous-message", "daml.yaml"))
+
+	request := map[string]any{"commands": []any{map[string]any{"ExerciseCommand": map[string]any{
+		"templateId": "#ambiguous-message:B:B", "choice": "B_Two",
+	}}}}
+
+	var buf bytes.Buffer
+	SubmitFailure(&buf, c, request, "", plain(), index, 5)
+	out := buf.String()
+
+	if !strings.Contains(out, "3 places contain this error message") {
+		t.Errorf("no ambiguity note in:\n%s", out)
+	}
+	// The first match is in A, so it must not be labelled with the submitted B_Two.
+	if strings.Contains(out, "in choice") {
+		t.Errorf("first of several matches labelled with the submitted choice:\n%s", out)
+	}
+}
+
+// A single match is not ambiguous, so no note; the note names --debug-info
+// only when none was loaded.
+func TestAmbiguityNote(t *testing.T) {
+	if note := ambiguityNote(1, false, false); note != "" {
+		t.Errorf("ambiguityNote(1) = %q", note)
+	}
+	if note := ambiguityNote(5, true, false); !strings.Contains(note, "more than 5 places") || !strings.Contains(note, "no --debug-info") {
+		t.Errorf("ambiguityNote(5, capped, no debug info) = %q", note)
+	}
+	if note := ambiguityNote(2, false, true); strings.Contains(note, "--debug-info") {
+		t.Errorf("ambiguityNote(2, debug info) = %q", note)
+	}
+}
+
+// Debug info places each match in a choice; only the one in the choice
+// exercise_trace names is kept.
+func TestCompletionSourceDiagnosticsKeepsTheFailingChoice(t *testing.T) {
+	c := loadCompletion(t, "tests/fixtures/ambiguous-message/b-two.completion.json")
+	dir := filepath.Join("..", "..", "tests", "fixtures", "ambiguous-message")
+	index := source.NewIndex()
+	index.LoadDamlYAML(filepath.Join(dir, "daml.yaml"))
+	index.LoadDebugInfo(filepath.Join(dir, "debug-info.json"))
+
+	locations, capped := CompletionSourceDiagnostics(c, index, 5)
+	if len(locations) != 1 || capped || filepath.Base(locations[0].Path) != "B.daml" || locations[0].Line != 21 {
+		t.Fatalf("locations = %+v, capped = %v; want only B.daml:21", locations, capped)
+	}
+}

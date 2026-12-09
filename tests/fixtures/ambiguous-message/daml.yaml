@@ -1,0 +1,7 @@
+sdk-version: 3.7.1
+name: ambiguous-message
+source: daml
+version: 0.0.1
+dependencies:
+  - daml-prim
+  - daml-stdlib
