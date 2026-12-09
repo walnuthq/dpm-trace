@@ -29,3 +29,5 @@ Trace
     ├── witnesses: Issuer
     ├── argument: {}
     └── result: {}
+
+note: witnesses shows only read-as parties; other parties may also see these events.

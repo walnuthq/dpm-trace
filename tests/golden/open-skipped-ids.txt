@@ -1,0 +1,46 @@
+$ dpm trace open tests/fixtures/skipped-ids.trace.json --color never
+--- exit: 0
+--- stdout:
+Trace artifact
+  schema:       dpm-trace/trace-artifact/v0
+  update:       update-fixture-skipped-ids-0003
+  kind:         committed-update
+  source:       ledger-json-api
+  read-as:      Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001
+  events:       3
+Canton trace
+  update:       update-fixture-skipped-ids-0003
+  source:       ledger-json-api (http://localhost:7575/v2/updates/update-by-id)
+  offset:       303
+  record time:  2024-01-15T10:02:55Z
+  synchronizer: synchronizer::sync0000000000000000000000000000000000000000000001
+  read-as:      Alice (Alice::aaaaaaaa...000001)
+  visibility:   Authorized participant projection. Private data outside these party rights is not available.
+  events:       +1 create, >2 exercise, x1 archive
+  parties:
+    Alice = Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001
+    Issuer = Issuer::cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc000003
+
+Trace
+└── [0] EXERCISE Asset:AssetFactory.Transfer
+    ├── contract: 00eeff00112233445566778899001122eeff00112233445566778899001100aa
+    ├── consuming: false
+    ├── actors: Alice
+    ├── witnesses: Alice
+    ├── argument: { inputCid: 00eeff00112233445566778899001122eeff00112233445566778899001100bb }
+    ├── [2] EXERCISE Asset:Asset.Archive
+    │   ├── contract: 00eeff00112233445566778899001122eeff00112233445566778899001100bb
+    │   ├── consuming: true
+    │   ├── actors: Issuer
+    │   ├── witnesses: Alice
+    │   ├── argument: {}
+    │   └── result: {}
+    └── [3] CREATE Asset:Asset
+        ├── contract: 00eeff00112233445566778899001122eeff00112233445566778899001100cc
+        ├── signatories: Issuer
+        ├── observers: Alice
+        ├── witnesses: Alice
+        └── payload: { owner: Alice }
+
+note: ids can skip: the Ledger API never returns fetches, and returns an event only if a read-as party is part of it.
+note: witnesses shows only read-as parties; other parties may also see these events.

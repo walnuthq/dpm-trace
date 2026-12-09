@@ -49,6 +49,8 @@ CASES: dict[str, list[str]] = {
     "open-trace-a": ["open", "tests/fixtures/compare/trace-a.json", "--color", "never"],
     "open-trace-b": ["open", "tests/fixtures/compare/trace-b.json", "--color", "never"],
     "open-trace-b-json": ["open", "tests/fixtures/compare/trace-b.json", "--print-json"],
+    # Node 1 is absent, as a fetch is: the note under the tree explains the skipped id.
+    "open-skipped-ids": ["open", "tests/fixtures/skipped-ids.trace.json", "--color", "never"],
 
     # ── trace: reassignment rendering ────────────────────────────────────────
     # Captured from a real two-synchronizer Canton, not hand-written.

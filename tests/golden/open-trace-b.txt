@@ -28,10 +28,12 @@ Trace
     ├── actors: Alice
     ├── signatories: Alice
     ├── observers: Bob
-    ├── witnesses: Alice, Bob
+    ├── witnesses: Alice
     ├── argument: { newOwner: Bob }
     └── [#2:1] CREATE Token:Token
         ├── contract: 00ccddee001122334455667788990011ccddee001122334455667788990022dd
         ├── signatories: Bob
-        ├── witnesses: Alice, Bob
+        ├── witnesses: Alice
         └── payload: { owner: Bob }
+
+note: witnesses shows only read-as parties; other parties may also see these events.

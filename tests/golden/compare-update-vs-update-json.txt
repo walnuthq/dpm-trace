@@ -79,8 +79,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
               },
               "valueLabel": "payload",
               "witnesses": [
-                "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
-                "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"
+                "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
               ]
             }
           ],
@@ -104,8 +103,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
           },
           "valueLabel": "argument",
           "witnesses": [
-            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
-            "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"
+            "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
           ]
         }
       ]

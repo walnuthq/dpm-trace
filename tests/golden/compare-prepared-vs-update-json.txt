@@ -51,8 +51,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
             },
             "valueLabel": "payload",
             "witnesses": [
-              "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
-              "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"
+              "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
             ]
           }
         ],
@@ -76,8 +75,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
         },
         "valueLabel": "argument",
         "witnesses": [
-          "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001",
-          "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"
+          "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"
         ]
       }
     ],

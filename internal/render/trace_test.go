@@ -107,3 +107,24 @@ func TestASCIITreeMatchesTheUnicodeLayout(t *testing.T) {
 		t.Errorf("ascii output is not a glyph swap:\n%s", firstDifference(got, ascii.String()))
 	}
 }
+
+func TestHasSkippedNodeIDs(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		ids  []string
+		want bool
+	}{
+		{"skip in the middle", []string{"0", "2", "3"}, true},
+		{"only a late node visible", []string{"4"}, true},
+		{"no skip", []string{"0", "1", "2"}, false},
+		{"non-numeric ids", []string{"#2:0", "#2:5"}, false},
+	} {
+		events := map[string]*model.Event{}
+		for _, id := range tc.ids {
+			events[id] = &model.Event{EventID: id}
+		}
+		if got := hasSkippedNodeIDs(&model.Trace{EventsByID: events}); got != tc.want {
+			t.Errorf("%s = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
