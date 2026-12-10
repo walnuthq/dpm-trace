@@ -1,0 +1,148 @@
+$ dpm trace open tests/fixtures/interface-choice.trace.json --color never
+--- exit: 0
+--- stdout:
+Trace artifact
+  schema:       dpm-trace/trace-artifact/v0
+  update:       1220801917036c793aed3cd892bba6a7bff688ba7db07baefb9e1b2e0a6f99f879c7
+  kind:         committed-update
+  source:       ledger-json-api
+  read-as:      alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb
+  events:       4
+Canton trace
+  update:       1220801917036c793aed3cd892bba6a7bff688ba7db07baefb9e1b2e0a6f99f879c7
+  source:       ledger-json-api (http://localhost:17576/v2/updates/update-by-id)
+  offset:       28
+  record time:  2026-12-09T23:38:49.081579Z
+  synchronizer: synchronizer-1::1220e36aa298fe4dc54d83e224fa947ea3a9fe57a34e8f56ded4d3fb4a54b...
+  read-as:      alice-9b3970be (alice-9b3970be::12207806...7b15cb)
+  visibility:   Authorized participant projection. Private data outside these party rights is not available.
+  events:       +2 create, >2 exercise, x1 archive
+  parties:
+    alice-9b3970be = alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb
+    bob-4f1df03a = bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb
+    issuer-d4d95138 = issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb
+
+Trace
+└── [0] EXERCISE Splice.Api.Token.TransferInstructionV2:TransferFactory.TransferFactory_Transfer
+    ├── template: MiniDemo.Asset:AssetTransferFactory
+    ├── contract: 00b36c03b29a53754dfdbcf3611b35ca192da6f9b83c33f496742035f48337f...
+    ├── consuming: false
+    ├── actors: alice-9b3970be
+    ├── witnesses: alice-9b3970be
+    ├── argument:
+    ├──   {
+    ├──     "actors": [
+    ├──       "alice-9b3970be"
+    ├──     ],
+    ├──     "extraArgs": {
+    ├──       "context": {
+    ├──         "values": {}
+    ├──       },
+    ├──       "meta": {
+    ├──         "values": {}
+    ├──       }
+    ├──     },
+    ├──     "transfer": {
+    ├──       "amount": "42.0000000000",
+    ├──       "executeBefore": "2026-12-10T23:38:49.022923Z",
+    ├──       "inputHoldingCids": [
+    ├──         "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+    ├──       ],
+    ├──       "instrumentId": {
+    ├──         "admin": "issuer-d4d95138",
+    ├──         "id": "GOLD"
+    ├──       },
+    ├──       "meta": {
+    ├──         "values": {}
+    ├──       },
+    ├──       "receiver": {
+    ├──         "id": "",
+    ├──         "owner": "bob-4f1df03a",
+    ├──         "provider": null
+    ├──       },
+    ├──       "requestedAt": "2026-12-09T23:38:49.022923Z",
+    ├──       "sender": {
+    ├──         "id": "",
+    ├──         "owner": "alice-9b3970be",
+    ├──         "provider": null
+    ├──       }
+    ├──     }
+    ├──   }
+    ├── result:
+    ├──   {
+    ├──     "meta": {
+    ├──       "values": {}
+    ├──     },
+    ├──     "output": {
+    ├──       "tag": "TransferInstructionResult_Pending",
+    ├──       "value": {
+    ├──         "transferInstructionCid": "001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc413074edca121220dae5604c05b25af4a18ab6c4508a43c6bac5f92e11bf2def0c7dfad9785c2392"
+    ├──       }
+    ├──     },
+    ├──     "senderChangeCids": []
+    ├──   }
+    ├── [2] EXERCISE MiniDemo.Asset:Asset.Archive
+    │   ├── contract: 006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f1...
+    │   ├── consuming: true
+    │   ├── actors: issuer-d4d95138
+    │   ├── witnesses: alice-9b3970be
+    │   ├── argument: {}
+    │   └── result: {}
+    ├── [3] CREATE MiniDemo.Asset:Asset
+    │   ├── contract: 00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e...
+    │   ├── signatories: issuer-d4d95138
+    │   ├── observers: alice-9b3970be
+    │   ├── witnesses: alice-9b3970be
+    │   ├── payload:
+    │   ├──   {
+    │   ├──     "amount": "42.0000000000",
+    │   ├──     "issuer": "issuer-d4d95138",
+    │   ├──     "lock": {
+    │   ├──       "context": "transfer to bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+    │   ├──       "expiresAfter": null,
+    │   ├──       "expiresAt": "2026-12-10T23:38:49.022923Z",
+    │   ├──       "holders": [
+    │   ├──         "issuer-d4d95138"
+    │   ├──       ]
+    │   ├──     },
+    │   ├──     "name": "GOLD",
+    │   ├──     "owner": "alice-9b3970be"
+    │   └──   }
+    └── [4] CREATE MiniDemo.Asset:AssetTransferInstruction
+        ├── contract: 001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc41307...
+        ├── signatories: issuer-d4d95138
+        ├── observers: alice-9b3970be, bob-4f1df03a
+        ├── witnesses: alice-9b3970be
+        ├── payload:
+        ├──   {
+        ├──     "issuer": "issuer-d4d95138",
+        ├──     "lockedHoldingCid": "00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e83eca12122056b3064f9ad9b708d58ea21a8ab7d9818a3d85041a222e253308317228c34059",
+        ├──     "transfer": {
+        ├──       "amount": "42.0000000000",
+        ├──       "executeBefore": "2026-12-10T23:38:49.022923Z",
+        ├──       "inputHoldingCids": [
+        ├──         "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+        ├──       ],
+        ├──       "instrumentId": {
+        ├──         "admin": "issuer-d4d95138",
+        ├──         "id": "GOLD"
+        ├──       },
+        ├──       "meta": {
+        ├──         "values": {}
+        ├──       },
+        ├──       "receiver": {
+        ├──         "id": "",
+        ├──         "owner": "bob-4f1df03a",
+        ├──         "provider": null
+        ├──       },
+        ├──       "requestedAt": "2026-12-09T23:38:49.022923Z",
+        ├──       "sender": {
+        ├──         "id": "",
+        ├──         "owner": "alice-9b3970be",
+        ├──         "provider": null
+        ├──       }
+        ├──     }
+        └──   }
+
+note: ids can skip: the Ledger API never returns fetches, and returns an event only if a read-as party is part of it.
+note: witnesses shows only read-as parties; other parties may also see these events.

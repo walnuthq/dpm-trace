@@ -34,9 +34,13 @@ func (b Breakpoint) Matches(step int, eventID string, ev *model.Event, loc *sour
 	if spec == eventID || lowered == strings.ToLower("#"+eventID) || spec == strconv.Itoa(step+1) {
 		return true
 	}
-	target := strings.ToLower(render.EventTarget(ev))
-	if lowered == target || strings.Contains(target, lowered) {
-		return true
+	// An interface choice also matches by template, as it did before the
+	// title named the interface.
+	for _, target := range []string{render.EventTarget(ev), render.TemplateTarget(ev)} {
+		target = strings.ToLower(target)
+		if lowered == target || strings.Contains(target, lowered) {
+			return true
+		}
 	}
 	if loc == nil {
 		return false

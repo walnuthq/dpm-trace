@@ -245,3 +245,41 @@ func TestFindDoesNotSetTheFilter(t *testing.T) {
 		t.Error("find produced no output")
 	}
 }
+
+func interfaceChoice() *model.Event {
+	return &model.Event{
+		EventID: "0", Kind: model.KindExercise, Choice: "TransferFactory_Transfer",
+		Template:  "p:MiniDemo.Asset:AssetTransferFactory",
+		Interface: "q:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+	}
+}
+
+func TestFilterFindsAnInterfaceChoice(t *testing.T) {
+	ev := interfaceChoice()
+	for _, arg := range []string{"interface TransferInstructionV2", "TransferInstructionV2"} {
+		f, err := ParseFilter(arg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !f.Matches(ev) {
+			t.Errorf("filter %q misses the interface choice", arg)
+		}
+	}
+	if f, _ := ParseFilter("interface TransferInstructionV2"); f.Matches(&model.Event{Template: "p:M:T"}) {
+		t.Error("interface filter matches an event without an interface")
+	}
+}
+
+// A breakpoint set by template.choice keeps working now that the title names
+// the interface.
+func TestBreakpointMatchesAnInterfaceChoiceByEitherName(t *testing.T) {
+	ev := interfaceChoice()
+	for _, spec := range []string{
+		"TransferInstructionV2:TransferFactory.TransferFactory_Transfer",
+		"MiniDemo.Asset:AssetTransferFactory.TransferFactory_Transfer",
+	} {
+		if !(Breakpoint{Spec: spec}).Matches(0, "0", ev, nil) {
+			t.Errorf("breakpoint %q does not match", spec)
+		}
+	}
+}
