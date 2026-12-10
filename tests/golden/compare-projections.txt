@@ -1,0 +1,15 @@
+$ dpm trace compare tests/fixtures/compare/projection-alice.json tests/fixtures/compare/projection-bob.json --color never
+--- exit: 0
+--- stdout:
+✗ 2 differences (2 only-in-B)     kind: update-vs-update
+
+  A  update 12200f8a5...  @ offset 33   (baseline)
+  B  update 12200f8a5...  @ offset 33   (candidate)
+
+  Events
+    + exercise MiniDemo.Asset:AssetTransferInstruction.TransferInstruction_Accept only in B
+      = exercise MiniDemo.Asset:AssetTransferInstruction.Archive
+      = exercise MiniDemo.Asset:Asset.Archive
+      + create MiniDemo.Asset:Asset                        only in B
+
+  Context   read-as alice-9b3970be::1220ecf9...1b653d   sync 2026-12-10T00:07:58.031759Z

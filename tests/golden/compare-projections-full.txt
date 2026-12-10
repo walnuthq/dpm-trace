@@ -1,0 +1,20 @@
+$ dpm trace compare tests/fixtures/compare/projection-alice.json tests/fixtures/compare/projection-bob.json --color never --full
+--- exit: 0
+--- stdout:
+DPM trace comparison
+  kind:   update-vs-update
+  result: visible differences found
+
+Updates
+  baseline:  12200f8a5c6d67ac71359992211c44f5c..., offset 33, 2 events, read-as alice-9b3970be::1220ecf9...1b653d
+  candidate: 12200f8a5c6d67ac71359992211c44f5c..., offset 33, 4 events, read-as bob-4f1df03a::1220ecf9...1b653d
+
+Event counts
+  create     0 -> 1   +1
+  exercise   2 -> 3   +1
+  archive    2 -> 2   same
+  other      0 -> 0   same
+
+Root events
+  [0] candidate only: EXERCISE MiniDemo.Asset:AssetTransferInstruction.TransferInstruction_Accept (00a0588b195a8f224144c21744ccf588432598bdfc746...)
+      CREATE MiniDemo.Asset:Asset (003af38ada8c522ec66c52aafac8bc9ee9836b9e5a8f8...) candidate only

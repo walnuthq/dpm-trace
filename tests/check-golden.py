@@ -147,6 +147,25 @@ CASES: dict[str, list[str]] = {
         "--print-json",
     ],
 
+    # Two parties' views of one update, captured from a real Canton. Alice is
+    # no informee of the accept, so its two archives are her roots and Bob's
+    # children; events pair by id, not by position.
+    "compare-projections": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--color", "never",
+    ],
+    "compare-projections-full": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--color", "never", "--full",
+    ],
+    "compare-projections-json": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--print-json",
+    ],
+
     # nested-b changes leaves deep in records, a list element, the list length,
     # a variant's tag and a field inside a variant with the same tag. Each is
     # reported by path; the compact view caps at three.

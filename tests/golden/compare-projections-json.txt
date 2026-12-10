@@ -1,0 +1,220 @@
+$ dpm trace compare tests/fixtures/compare/projection-alice.json tests/fixtures/compare/projection-bob.json --print-json
+--- exit: 0
+--- stdout:
+{
+  "diff": {
+    "changes": [],
+    "eventCounts": {
+      "left": {
+        "archive": 2,
+        "assign": 0,
+        "create": 0,
+        "exercise": 2,
+        "other": 0,
+        "unassign": 0
+      },
+      "right": {
+        "archive": 2,
+        "assign": 0,
+        "create": 1,
+        "exercise": 3,
+        "other": 0,
+        "unassign": 0
+      }
+    },
+    "rootEvents": {
+      "left": [
+        {
+          "actingParties": [
+            "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ],
+          "children": [],
+          "choice": "Archive",
+          "contractId": "00a0588b195a8f224144c21744ccf588432598bdfc746f5bfac11aa387ba86b92fca1212203dc15fef7f9f2f7d04a183294a71f31571aa057698b0bf8c7036dde980f347ec",
+          "eventId": "1",
+          "kind": "exercise",
+          "observers": [],
+          "reassignmentCounter": null,
+          "result": {},
+          "signatories": [],
+          "sourceSynchronizer": null,
+          "targetSynchronizer": null,
+          "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferInstruction",
+          "value": {},
+          "valueLabel": "argument",
+          "witnesses": [
+            "alice-9b3970be::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ]
+        },
+        {
+          "actingParties": [
+            "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ],
+          "children": [],
+          "choice": "Archive",
+          "contractId": "007f6f0857b79ba6b7f26e0e38c8c8c0ec62c3a11aa77baad604cc2883133e8f37ca1212200f69a8450ada09871af3a242d4809b4c1d5d8c364cdf96d23b3f8b260d1692b7",
+          "eventId": "3",
+          "kind": "exercise",
+          "observers": [],
+          "reassignmentCounter": null,
+          "result": {},
+          "signatories": [],
+          "sourceSynchronizer": null,
+          "targetSynchronizer": null,
+          "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+          "value": {},
+          "valueLabel": "argument",
+          "witnesses": [
+            "alice-9b3970be::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ]
+        }
+      ],
+      "right": [
+        {
+          "actingParties": [
+            "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ],
+          "children": [
+            {
+              "actingParties": [
+                "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ],
+              "children": [],
+              "choice": "Archive",
+              "contractId": "00a0588b195a8f224144c21744ccf588432598bdfc746f5bfac11aa387ba86b92fca1212203dc15fef7f9f2f7d04a183294a71f31571aa057698b0bf8c7036dde980f347ec",
+              "eventId": "1",
+              "kind": "exercise",
+              "observers": [],
+              "reassignmentCounter": null,
+              "result": {},
+              "signatories": [],
+              "sourceSynchronizer": null,
+              "targetSynchronizer": null,
+              "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferInstruction",
+              "value": {},
+              "valueLabel": "argument",
+              "witnesses": [
+                "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ]
+            },
+            {
+              "actingParties": [
+                "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ],
+              "children": [],
+              "choice": "Archive",
+              "contractId": "007f6f0857b79ba6b7f26e0e38c8c8c0ec62c3a11aa77baad604cc2883133e8f37ca1212200f69a8450ada09871af3a242d4809b4c1d5d8c364cdf96d23b3f8b260d1692b7",
+              "eventId": "3",
+              "kind": "exercise",
+              "observers": [],
+              "reassignmentCounter": null,
+              "result": {},
+              "signatories": [],
+              "sourceSynchronizer": null,
+              "targetSynchronizer": null,
+              "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+              "value": {},
+              "valueLabel": "argument",
+              "witnesses": [
+                "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ]
+            },
+            {
+              "actingParties": [],
+              "children": [],
+              "choice": null,
+              "contractId": "003af38ada8c522ec66c52aafac8bc9ee9836b9e5a8f8245b819a4f22597bf4e41ca121220e243afe0062e01f51b9a52e4ca66de9871731111124d4c7a65d80a8f83423ff2",
+              "eventId": "4",
+              "kind": "create",
+              "observers": [
+                "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ],
+              "reassignmentCounter": null,
+              "result": null,
+              "signatories": [
+                "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ],
+              "sourceSynchronizer": null,
+              "targetSynchronizer": null,
+              "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+              "value": {
+                "amount": "42.0000000000",
+                "issuer": "issuer-d4d95138::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d",
+                "name": "GOLD",
+                "owner": "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              },
+              "valueLabel": "payload",
+              "witnesses": [
+                "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+              ]
+            }
+          ],
+          "choice": "TransferInstruction_Accept",
+          "contractId": "00a0588b195a8f224144c21744ccf588432598bdfc746f5bfac11aa387ba86b92fca1212203dc15fef7f9f2f7d04a183294a71f31571aa057698b0bf8c7036dde980f347ec",
+          "eventId": "0",
+          "kind": "exercise",
+          "observers": [],
+          "reassignmentCounter": null,
+          "result": {
+            "meta": {
+              "values": {}
+            },
+            "output": {
+              "tag": "TransferInstructionResult_Completed",
+              "value": {
+                "receiverHoldingCids": [
+                  "003af38ada8c522ec66c52aafac8bc9ee9836b9e5a8f8245b819a4f22597bf4e41ca121220e243afe0062e01f51b9a52e4ca66de9871731111124d4c7a65d80a8f83423ff2"
+                ]
+              }
+            },
+            "senderChangeCids": []
+          },
+          "signatories": [],
+          "sourceSynchronizer": null,
+          "targetSynchronizer": null,
+          "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferInstruction",
+          "value": {
+            "actors": [
+              "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+            ],
+            "extraArgs": {
+              "context": {
+                "values": {}
+              },
+              "meta": {
+                "values": {}
+              }
+            }
+          },
+          "valueLabel": "argument",
+          "witnesses": [
+            "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+          ]
+        }
+      ]
+    },
+    "templatesOnlyInLeft": [],
+    "templatesOnlyInRight": []
+  },
+  "kind": "update-vs-update",
+  "left": {
+    "events": 2,
+    "offset": "33",
+    "readAs": [
+      "alice-9b3970be::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+    ],
+    "recordTime": "2026-12-10T00:07:58.031759Z",
+    "source": "ledger-json-api",
+    "updateId": "12200f8a5c6d67ac71359992211c44f5c05e6bf0395c68648d03a54501b74556bc5d"
+  },
+  "right": {
+    "events": 4,
+    "offset": "33",
+    "readAs": [
+      "bob-4f1df03a::1220ecf9b7eb48c0e80f0c1be7a91e377c2a0278f63b7ab33f9149d5f758471b653d"
+    ],
+    "recordTime": "2026-12-10T00:07:58.031759Z",
+    "source": "ledger-json-api",
+    "updateId": "12200f8a5c6d67ac71359992211c44f5c05e6bf0395c68648d03a54501b74556bc5d"
+  }
+}

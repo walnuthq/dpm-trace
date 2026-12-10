@@ -2,7 +2,7 @@
 # only-in-A / only-in-B events and child event indentation.
 # RUN: %dpm compare %root/tests/fixtures/compare/trace-a.json %root/tests/fixtures/compare/trace-b.json --color never | FileCheck %s
 
-# CHECK: ✗{{.*}}differences{{.*}}1 only-in-A, 1 only-in-B{{.*}}kind: update-vs-update
+# CHECK: ✗{{.*}}3 differences{{.*}}1 only-in-A, 2 only-in-B{{.*}}kind: update-vs-update
 # CHECK: A  update{{.*}}@ offset 101{{.*}}(baseline)
 # CHECK: B  update{{.*}}@ offset 202{{.*}}(candidate)
 # CHECK: Events

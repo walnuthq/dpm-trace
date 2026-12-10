@@ -1,7 +1,7 @@
 $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/trace-b.json --color never
 --- exit: 0
 --- stdout:
-✗ 2 differences (1 only-in-A, 1 only-in-B)     kind: update-vs-update
+✗ 3 differences (1 only-in-A, 2 only-in-B)     kind: update-vs-update
 
   A  update update-fi...  @ offset 101   (baseline)
   B  update update-fi...  @ offset 202   (candidate)
