@@ -100,8 +100,8 @@ find Transfer             # jump to the next match, leaving the filter alone
 filter                    # clear
 ```
 
-Fields are `template`, `choice`, `party`, `contract`, `kind`, `package`, `id`,
-`payload` and `synchronizer`. Matching is substring and case-insensitive,
+Fields are `template`, `choice`, `interface`, `party`, `contract`, `kind`,
+`package`, `id`, `payload` and `synchronizer`. Matching is substring and case-insensitive,
 because the values you have to hand are usually partial — the tail of a
 contract id copied from a log, a party without its fingerprint.
 
