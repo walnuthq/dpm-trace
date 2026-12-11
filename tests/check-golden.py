@@ -147,6 +147,39 @@ CASES: dict[str, list[str]] = {
         "--print-json",
     ],
 
+    # Two parties' views of one update, captured from a real Canton. Alice is
+    # no informee of the accept, so its two archives are her roots and Bob's
+    # children; events pair by id, not by position.
+    "compare-projections": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--color", "never",
+    ],
+    "compare-projections-full": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--color", "never", "--full",
+    ],
+    "compare-projections-json": [
+        "compare",
+        "tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json",
+        "--print-json",
+    ],
+
+    # One transfer read on two participants, captured from a real Canton:
+    # Alice on participant1, Bob on participant2. The new asset is node 1 for
+    # Alice and node 0 for Bob, so the views pair by contract id.
+    "compare-cross-participant": [
+        "compare",
+        "tests/fixtures/compare/transfer-alice.json", "tests/fixtures/compare/transfer-bob.json",
+        "--color", "never",
+    ],
+    "compare-cross-participant-full": [
+        "compare",
+        "tests/fixtures/compare/transfer-alice.json", "tests/fixtures/compare/transfer-bob.json",
+        "--color", "never", "--full",
+    ],
+
     # nested-b changes leaves deep in records, a list element, the list length,
     # a variant's tag and a field inside a variant with the same tag. Each is
     # reported by path; the compact view caps at three.

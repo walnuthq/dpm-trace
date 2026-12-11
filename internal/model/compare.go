@@ -182,7 +182,7 @@ func orDash(value string) string {
 // encoding sorts keys, matching json.dumps(..., sort_keys=True).
 func (c *Comparison) JSON() map[string]any {
 	changes := []any{}
-	rowChanges(c.LeftRoots, c.RightRoots, &changes)
+	rowChanges(c.Pairs(), &changes)
 	return map[string]any{
 		"kind":  c.Kind,
 		"left":  c.Left.json(),

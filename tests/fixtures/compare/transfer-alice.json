@@ -1,0 +1,113 @@
+{
+  "createdAt": "2026-12-11T10:09:57.759476Z",
+  "kind": "committed-update",
+  "packages": {
+    "available": false,
+    "darPaths": [],
+    "debugInfoPaths": [],
+    "missingDarPaths": [],
+    "missingDebugInfoPaths": [],
+    "packageIds": [
+      "90575fd435212cc79036c21a5ecfe95ab39d327dc279881a7ca7f270d956031f"
+    ],
+    "status": "package ids captured; package/source metadata must be supplied by local project or registry"
+  },
+  "participant": {
+    "ledgerUrl": "http://127.0.0.1:6113",
+    "readAs": [
+      "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+    ],
+    "scanUrl": null
+  },
+  "privacy": {
+    "missingPrivateDataPolicy": "private data outside this participant projection is not present in the artifact",
+    "readAs": [
+      "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+    ],
+    "scope": "Authorized participant projection. Private data outside these party rights is not available."
+  },
+  "schema": "dpm-trace/trace-artifact/v0",
+  "trace": {
+    "eventsById": {
+      "0": {
+        "actingParties": [
+          "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+        ],
+        "argument": {
+          "newOwner": "Bob::122036a56c2bc02f1ab9613db990737d68fb3902cb8a6e170cc0f13296dda38eaf1d"
+        },
+        "childEventIds": [
+          "1"
+        ],
+        "choice": "Transfer",
+        "consuming": true,
+        "contractId": "006bef8f666fab218688b6e4f7c6beb8862c76a40800d4d2fc808aede75f595187ca121220e053a6dc343590d8132c6d08ff831eb7e8cd245ab87f8a3089baa1b64f373779",
+        "eventId": "0",
+        "kind": "exercise",
+        "observers": [],
+        "payload": null,
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": "0010b4211c44494f164fe9e86e1c6e657a8c90217156b76cb86db495f4b5a6c33fca121220d2310df5a180393186c4f8ff5b3bf5be70f977b638e5169dcb4222f972d6a9ae",
+        "signatories": [],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "90575fd435212cc79036c21a5ecfe95ab39d327dc279881a7ca7f270d956031f:Asset:Asset",
+        "witnesses": [
+          "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+        ]
+      },
+      "1": {
+        "actingParties": [],
+        "argument": null,
+        "childEventIds": [],
+        "choice": null,
+        "consuming": null,
+        "contractId": "0010b4211c44494f164fe9e86e1c6e657a8c90217156b76cb86db495f4b5a6c33fca121220d2310df5a180393186c4f8ff5b3bf5be70f977b638e5169dcb4222f972d6a9ae",
+        "eventId": "1",
+        "kind": "create",
+        "observers": [
+          "Bob::122036a56c2bc02f1ab9613db990737d68fb3902cb8a6e170cc0f13296dda38eaf1d"
+        ],
+        "payload": {
+          "issuer": "Issuer::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55",
+          "name": "GOLD",
+          "owner": "Bob::122036a56c2bc02f1ab9613db990737d68fb3902cb8a6e170cc0f13296dda38eaf1d",
+          "quantity": "100"
+        },
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": null,
+        "signatories": [
+          "Issuer::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+        ],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "90575fd435212cc79036c21a5ecfe95ab39d327dc279881a7ca7f270d956031f:Asset:Asset",
+        "witnesses": [
+          "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+        ]
+      }
+    },
+    "offset": "80",
+    "projection": {
+      "notGlobal": true,
+      "note": "Authorized participant projection. Private data outside these party rights is not available.",
+      "participantScoped": true,
+      "readAs": [
+        "Alice::12202128e9370cce285a108a60bcd95e1ede37bc25e027a3757cb7638f05c615db55"
+      ],
+      "source": "ledger-json-api"
+    },
+    "recordTime": "2026-12-11T10:09:56.768471Z",
+    "rootEventIds": [
+      "0"
+    ],
+    "source": "ledger-json-api",
+    "sourceUrl": "http://127.0.0.1:6113/v2/updates/update-by-id",
+    "synchronizerId": "local::122026ea985157f4032d64040748b40010471741a68932c270b925bb4259aa2e76cd",
+    "updateId": "12202daf169e06b6e166efee45c1d356b735c28acdb372e81fcf582e83c1f4611123"
+  }
+}

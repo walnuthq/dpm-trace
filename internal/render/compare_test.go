@@ -162,7 +162,7 @@ func TestChildDifferencesAreCounted(t *testing.T) {
 	left := []model.CompareRow{parent("Bob")}
 	right := []model.CompareRow{parent("Mallory")}
 
-	nValue, nOnlyA, nOnlyB := countEventDiffs(left, right)
+	nValue, nOnlyA, nOnlyB := countEventDiffs(model.PositionalPairs(left, right))
 	if nValue != 1 {
 		t.Errorf("value differences = %d, want 1 from the child", nValue)
 	}
@@ -171,7 +171,7 @@ func TestChildDifferencesAreCounted(t *testing.T) {
 	}
 
 	// Identical subtrees stay identical.
-	if v, a, b := countEventDiffs(left, []model.CompareRow{parent("Bob")}); v+a+b != 0 {
+	if v, a, b := countEventDiffs(model.PositionalPairs(left, []model.CompareRow{parent("Bob")})); v+a+b != 0 {
 		t.Errorf("identical subtrees reported %d/%d/%d differences", v, a, b)
 	}
 }
@@ -317,5 +317,46 @@ func TestArgumentFieldDiffListsNestedPaths(t *testing.T) {
 	out := buf.String()
 	if !strings.Contains(out, "terms.price:") || strings.Contains(out, `"ccy"`) {
 		t.Errorf("nested change not listed by path:\n%s", out)
+	}
+}
+
+// The header counts what the event list shows: every "~", "-" and "+" line.
+// It counted an unpaired event but not its children, so a one-sided subtree
+// of four lines read "1 only-in-B".
+func TestCompactHeaderCountsEveryListedDifference(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"tests/fixtures/compare/trace-a.json", "tests/fixtures/compare/trace-b.json"},
+		{"tests/fixtures/compare/projection-alice.json", "tests/fixtures/compare/projection-bob.json"},
+		{"tests/fixtures/compare/projection-bob.json", "tests/fixtures/compare/projection-alice.json"},
+	} {
+		comparison := model.CompareTraces(loadTrace(t, pair[0]), loadTrace(t, pair[1]))
+		var buf bytes.Buffer
+		UpdateComparison(&buf, comparison, Color{}, true)
+
+		listed := 0
+		for _, line := range strings.Split(buf.String(), "\n") {
+			if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "~ ") ||
+				strings.HasPrefix(trimmed, "- ") || strings.HasPrefix(trimmed, "+ ") {
+				listed++
+			}
+		}
+		v, a, b := countEventDiffs(comparison.Pairs())
+		if v+a+b != listed {
+			t.Errorf("%s vs %s: header counts %d, list shows %d:\n%s", pair[0], pair[1], v+a+b, listed, buf.String())
+		}
+	}
+}
+
+// Two projections of one update: the events both parties see pair, though
+// Alice sees them as roots and Bob as children of an event she cannot see.
+func TestProjectionsPairEventsAcrossDepths(t *testing.T) {
+	comparison := model.CompareTraces(loadTrace(t, "tests/fixtures/compare/projection-alice.json"), loadTrace(t, "tests/fixtures/compare/projection-bob.json"))
+	var buf bytes.Buffer
+	UpdateComparison(&buf, comparison, Color{}, true)
+	if strings.Contains(buf.String(), "only in A") {
+		t.Errorf("an event Alice sees is reported as hers alone:\n%s", buf.String())
+	}
+	if _, a, b := countEventDiffs(comparison.Pairs()); a != 0 || b != 2 {
+		t.Errorf("only-in counts = %d/%d, want 0/2 (the accept and the create)", a, b)
 	}
 }

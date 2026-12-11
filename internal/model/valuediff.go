@@ -215,21 +215,19 @@ func RowMetaChanges(left, right CompareRow) []ValueChange {
 }
 
 // rowChanges lists every change of paired events, children included, as the
-// text views report them. Events pair by position and key, as those views
-// pair them.
-func rowChanges(left, right []CompareRow, out *[]any) {
-	for i := 0; i < min(len(left), len(right)); i++ {
-		l, r := left[i], right[i]
-		if eventKey(l.Kind, l.Template, l.Choice) != eventKey(r.Kind, r.Template, r.Choice) {
-			continue
+// text views report them.
+func rowChanges(pairs []RowPair, out *[]any) {
+	for _, p := range pairs {
+		if p.Matched() {
+			l, r := p.Left, p.Right
+			label := eventLabel(l.Kind, l.Template, l.Choice)
+			appendChanges(out, l.EventID, label, "value", ValueChanges("", l.Value, r.Value))
+			appendChanges(out, l.EventID, label, "result", ValueChanges("result", l.Result, r.Result))
+			for _, change := range RowMetaChanges(l, r) {
+				appendChanges(out, l.EventID, label, change.Path, []ValueChange{change})
+			}
 		}
-		label := eventLabel(l.Kind, l.Template, l.Choice)
-		appendChanges(out, l.EventID, label, "value", ValueChanges("", l.Value, r.Value))
-		appendChanges(out, l.EventID, label, "result", ValueChanges("result", l.Result, r.Result))
-		for _, change := range RowMetaChanges(l, r) {
-			appendChanges(out, l.EventID, label, change.Path, []ValueChange{change})
-		}
-		rowChanges(l.Children, r.Children, out)
+		rowChanges(p.Children, out)
 	}
 }
 
