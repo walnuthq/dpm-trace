@@ -195,7 +195,7 @@ func ResolveToken(token, tokenFile string) (string, error) {
 }
 
 // ErrNoSource is returned when neither a ledger nor a Scan endpoint is given.
-var ErrNoSource = errors.New("choose a source: --scan-url BASE with target, or --ledger-url BASE with target")
+var ErrNoSource = errors.New("choose a source: --ledger-url URL with --read-as, or --scan-url URL")
 
 // HTTPError is a non-2xx response. Body holds the decoded payload when the
 // participant returned JSON, which submit-and-wait relies on.

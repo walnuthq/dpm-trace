@@ -19,7 +19,7 @@ import (
 // of run_compare.
 func runCompare(args []string) int {
 	if wantsHelp(args) {
-		commandHelp(os.Stdout, "dpm trace compare <a.json> <b.json> [flags]\n  dpm trace compare <update-id-a> <update-id-b> --submitter <url> --read-as <party> [flags]\n  dpm trace compare --prepared <prepared.json> --update <trace.json> [flags]\n  dpm trace compare --prepared <prepared.json> --command-id <id> --submitter <url> --act-as <party> [flags]\n  dpm trace compare --prepared <prepared.json> --completion-file <completion.json> [flags]", "Compare prepared transactions, committed updates, or completions.", compareFlags, "")
+		commandHelp(os.Stdout, "dpm trace compare <a.json> <b.json> [flags]\n  dpm trace compare <update-id-a> <update-id-b> --ledger-url <url> --read-as <party> [flags]\n  dpm trace compare --prepared <prepared.json> --update <trace.json> [flags]\n  dpm trace compare --prepared <prepared.json> --command-id <id> --ledger-url <url> --act-as <party> [flags]\n  dpm trace compare --prepared <prepared.json> --completion-file <completion.json> [flags]", "Compare prepared transactions, committed updates, or completions.", compareFlags, "")
 		return 0
 	}
 	var (
@@ -96,7 +96,8 @@ func runCompare(args []string) int {
 			}
 			i++
 			completionFile = args[i]
-		case "--submitter", "--participant-url", "--ledger-url":
+		case "--ledger-url", "--submitter", "--participant-url":
+			warnDeprecated(arg)
 			if i+1 >= len(args) {
 				fmt.Fprintf(os.Stderr, "error: %s requires a URL\n", arg)
 				return 2
@@ -140,6 +141,7 @@ func runCompare(args []string) int {
 			i++
 			token = args[i]
 		case "--token-file", "--access-token-file":
+			warnDeprecated(arg)
 			if i+1 >= len(args) {
 				fmt.Fprintf(os.Stderr, "error: %s requires a path\n", arg)
 				return 2

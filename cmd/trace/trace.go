@@ -95,7 +95,8 @@ func runTrace(args []string) int {
 			}
 			i++
 			debugInfo = append(debugInfo, args[i])
-		case "--submitter", "--participant-url", "--ledger-url":
+		case "--ledger-url", "--submitter", "--participant-url":
+			warnDeprecated(arg)
 			if i+1 >= len(args) {
 				fmt.Fprintf(os.Stderr, "error: %s requires a URL\n", arg)
 				return 2
@@ -268,6 +269,7 @@ func runTrace(args []string) int {
 			i++
 			configPath = args[i]
 		case "--token-file", "--access-token-file":
+			warnDeprecated(arg)
 			if i+1 >= len(args) {
 				fmt.Fprintf(os.Stderr, "error: %s requires a path\n", arg)
 				return 2
