@@ -88,7 +88,7 @@ Against a local participant:
 
 ```bash
 dpm trace <update-id> \
-  --submitter http://localhost:<json-ledger-api-port> \
+  --ledger-url http://localhost:<json-ledger-api-port> \
   --read-as '<party-id>'
 ```
 
@@ -97,7 +97,7 @@ token:
 
 ```bash
 dpm trace <update-id> \
-  --submitter https://participant.example.com \
+  --ledger-url https://participant.example.com \
   --read-as '<party-id>' \
   --token-file ./token.txt
 ```
@@ -122,7 +122,7 @@ Flags and usage in full: **[docs/commands.md](docs/commands.md)**.
 `--visualize` opens a session over the transaction instead of printing it:
 
 ```bash
-dpm trace <update-id> --submitter <url> --read-as '<party-id>' --visualize
+dpm trace <update-id> --ledger-url <url> --read-as '<party-id>' --visualize
 dpm trace open trace.json --visualize
 ```
 
@@ -142,8 +142,8 @@ Not every submission becomes a transaction, and not every question is about one
 transaction:
 
 ```bash
-dpm trace submit --submitter <url> --act-as '<party-id>' ...    # commit one, get its id
-dpm trace prepare --submitter <url> --act-as '<party-id>' ...   # compute it without committing
+dpm trace submit --ledger-url <url> --act-as '<party-id>' ...    # commit one, get its id
+dpm trace prepare --ledger-url <url> --act-as '<party-id>' ...   # compute it without committing
 dpm trace --completion-file failure.json                        # a rejection captured with submit --export
 dpm trace --command-id <command-id>                             # a rejection that reached the ledger
 dpm trace compare a.trace.json b.trace.json                     # what differs
@@ -164,7 +164,7 @@ Most failures you meet while developing are the first kind, so capture the
 rejection when you submit:
 
 ```bash
-dpm trace submit --submitter <url> --act-as '<party-id>' ... --export failure.json
+dpm trace submit --ledger-url <url> --act-as '<party-id>' ... --export failure.json
 dpm trace --completion-file failure.json
 dpm trace compare --prepared prepared.json --completion-file failure.json
 ```
@@ -175,11 +175,11 @@ application submitted. Two submissions racing for the same contract, for
 example:
 
 ```bash
-dpm trace --command-id <command-id> --submitter <url> --act-as '<party-id>'
+dpm trace --command-id <command-id> --ledger-url <url> --act-as '<party-id>'
 #   result:     completion failed
 #   status:     10
 #   message:    LOCAL_VERDICT_LOCKED_CONTRACTS(2,...): Rejected transaction is referring to locked contracts
-dpm trace compare --prepared prepared.json --command-id <command-id> --submitter <url> --act-as '<party-id>'
+dpm trace compare --prepared prepared.json --command-id <command-id> --ledger-url <url> --act-as '<party-id>'
 ```
 
 A command rejected before sequencing has no completion to find. For a reused

@@ -85,17 +85,17 @@ ALICE="$(party Alice)"
 BOB="$(party Bob)"
 echo "allocated Issuer, Alice, Bob"
 
-trace() { "${DPM[@]}" "$1" --submitter "$LEDGER" --read-as "$ISSUER" --color auto; }
+trace() { "${DPM[@]}" "$1" --ledger-url "$LEDGER" --read-as "$ISSUER" --color auto; }
 submit() {
   local id
-  id="$("${DPM[@]}" submit --submitter "$LEDGER" "$@")"
+  id="$("${DPM[@]}" submit --ledger-url "$LEDGER" "$@")"
   case "$id" in
     1220*) printf '%s' "$id" ;;
     *) echo "submit failed:" >&2; echo "$id" >&2; exit 1 ;;
   esac
 }
 first_create() {
-  "${DPM[@]}" "$1" --submitter "$LEDGER" --read-as "$ISSUER" --print-json \
+  "${DPM[@]}" "$1" --ledger-url "$LEDGER" --read-as "$ISSUER" --print-json \
   | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next(e["contractId"] for e in d["eventsById"].values() if e.get("kind")=="create"))'
 }
 
@@ -121,7 +121,7 @@ FAIL_ID="$(submit --act-as "$ISSUER" --template '#asset:Asset:Asset' \
   --arg issuer="$ISSUER" --arg owner="$ALICE" --arg name=SILVER --arg quantity=100)"
 FAIL_CID="$(first_create "$FAIL_ID")"
 COMPLETION="$(mktemp -t dpm-trace-demo-completion)"
-"${DPM[@]}" submit --submitter "$LEDGER" --act-as "$ALICE" \
+"${DPM[@]}" submit --ledger-url "$LEDGER" --act-as "$ALICE" \
   --template '#asset:Asset:Asset' --choice Withdraw \
   --contract-id "$FAIL_CID" --arg amount=500 \
   --allow-fail --print-json >"$COMPLETION"
@@ -130,14 +130,14 @@ rm -f "$COMPLETION"
 
 step "5/5  Prepared vs committed — did the ledger do what was asked?"
 PREPARED="$(mktemp -t dpm-trace-demo-prepared)"
-"${DPM[@]}" prepare --submitter "$LEDGER" --act-as "$ALICE" --read-as "$BOB" \
+"${DPM[@]}" prepare --ledger-url "$LEDGER" --act-as "$ALICE" --read-as "$BOB" \
   --template '#asset:Asset:Asset' --choice Transfer \
   --contract-id "$FAIL_CID" --arg newOwner="$BOB" --export "$PREPARED" >/dev/null
 TRANSFER_ID="$(submit --act-as "$ALICE" --read-as "$BOB" \
   --template '#asset:Asset:Asset' --choice Transfer \
   --contract-id "$FAIL_CID" --arg newOwner="$BOB")"
 TRACE_OUT="$(mktemp -t dpm-trace-demo-trace)"
-"${DPM[@]}" "$TRANSFER_ID" --submitter "$LEDGER" --read-as "$ISSUER" --export "$TRACE_OUT" >/dev/null
+"${DPM[@]}" "$TRANSFER_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" --export "$TRACE_OUT" >/dev/null
 "${DPM[@]}" compare --prepared "$PREPARED" --update "$TRACE_OUT" --full --color auto
 rm -f "$PREPARED" "$TRACE_OUT"
 

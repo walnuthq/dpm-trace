@@ -104,7 +104,7 @@ def main() -> int:
         )
 
     # Simulate lit's in-order literal replacement on a representative line.
-    sample = "%dpm trace --submitter %ledger2 --read-as %bob && %dpm trace --submitter %ledger"
+    sample = "%dpm trace --ledger-url %ledger2 --read-as %bob && %dpm trace --ledger-url %ledger"
     result = sample
     for key, value in config.substitutions:
         result = result.replace(key, str(value))
@@ -118,18 +118,18 @@ def main() -> int:
     elif keys.index("%auth2") >= keys.index("%auth"):
         errors.append(f"%auth2 must be registered before %auth (prefix collision); got order {keys}")
 
-    auth_sample = "%dpm trace --submitter %ledger2 %auth2 && %dpm trace --submitter %ledger %auth"
+    auth_sample = "%dpm trace --ledger-url %ledger2 %auth2 && %dpm trace --ledger-url %ledger %auth"
     boot_result = subst(auth_sample, config)
     expected_boot = (
-        "/stub/dpm-trace trace --submitter http://ledger2.example "
-        " && /stub/dpm-trace trace --submitter http://ledger1.example "
+        "/stub/dpm-trace trace --ledger-url http://ledger2.example "
+        " && /stub/dpm-trace trace --ledger-url http://ledger1.example "
     )
     if boot_result != expected_boot:
         errors.append(f"boot mode must expand %auth and %auth2 to nothing: {boot_result!r}")
     attached_result = subst(auth_sample, attached)
     expected_attached = (
-        '/stub/dpm-trace trace --submitter http://ledger2.example --token-file "$DPM_TRACE_IT_TOKEN_FILE2"'
-        ' && /stub/dpm-trace trace --submitter http://ledger1.example --token-file "$DPM_TRACE_IT_TOKEN_FILE"'
+        '/stub/dpm-trace trace --ledger-url http://ledger2.example --token-file "$DPM_TRACE_IT_TOKEN_FILE2"'
+        ' && /stub/dpm-trace trace --ledger-url http://ledger1.example --token-file "$DPM_TRACE_IT_TOKEN_FILE"'
     )
     if attached_result != expected_attached:
         errors.append(f"attach mode must expand %auth[2] to --token-file flags that read the environment: {attached_result!r}")

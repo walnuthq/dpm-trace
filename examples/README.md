@@ -83,11 +83,11 @@ these commands outside a directory that has one, or pass `--config`.
 **create** — the issuer is the signatory, so it submits:
 
 ```bash
-CREATE_ID=$(dpm trace submit --submitter "$LEDGER" --act-as "$ISSUER" \
+CREATE_ID=$(dpm trace submit --ledger-url "$LEDGER" --act-as "$ISSUER" \
   --template '#asset:Asset:Asset' \
   --arg issuer="$ISSUER" --arg owner="$ALICE" --arg name=GOLD --arg quantity=100)
 
-dpm trace "$CREATE_ID" --submitter "$LEDGER" --read-as "$ISSUER" \
+dpm trace "$CREATE_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" \
   --export examples/create.trace.json
 ```
 
@@ -95,14 +95,14 @@ dpm trace "$CREATE_ID" --submitter "$LEDGER" --read-as "$ISSUER" \
 controls the choice; the issuer's authority comes from the parent contract:
 
 ```bash
-CID=$(dpm trace "$CREATE_ID" --submitter "$LEDGER" --read-as "$ISSUER" --print-json \
+CID=$(dpm trace "$CREATE_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" --print-json \
   | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next(e["contractId"] for e in d["eventsById"].values() if e.get("contractId")))')
 
-SPLIT_ID=$(dpm trace submit --submitter "$LEDGER" --act-as "$ALICE" \
+SPLIT_ID=$(dpm trace submit --ledger-url "$LEDGER" --act-as "$ALICE" \
   --template '#asset:Asset:Asset' --choice Split \
   --contract-id "$CID" --arg splitQuantity=40)
 
-dpm trace "$SPLIT_ID" --submitter "$LEDGER" --read-as "$ISSUER" \
+dpm trace "$SPLIT_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" \
   --export examples/exercise-child-create.trace.json
 ```
 
@@ -111,13 +111,13 @@ burns one of the contracts `Split` produced: `Split` is consuming, so the
 original `$CID` no longer exists.
 
 ```bash
-BURN_CID=$(dpm trace "$SPLIT_ID" --submitter "$LEDGER" --read-as "$ISSUER" --print-json \
+BURN_CID=$(dpm trace "$SPLIT_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" --print-json \
   | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next(e["contractId"] for e in d["eventsById"].values() if e.get("kind")=="create"))')
 
-BURN_ID=$(dpm trace submit --submitter "$LEDGER" --act-as "$ALICE" \
+BURN_ID=$(dpm trace submit --ledger-url "$LEDGER" --act-as "$ALICE" \
   --template '#asset:Asset:Asset' --choice Burn --contract-id "$BURN_CID")
 
-dpm trace "$BURN_ID" --submitter "$LEDGER" --read-as "$ISSUER" \
+dpm trace "$BURN_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" \
   --export examples/archive.trace.json
 ```
 
@@ -153,7 +153,7 @@ history and process list:
 
 ```bash
 dpm trace "$UPDATE_ID" \
-  --submitter https://participant.example.com \
+  --ledger-url https://participant.example.com \
   --read-as "$ALICE" \
   --token-file ~/.config/dpm-trace/token
 ```

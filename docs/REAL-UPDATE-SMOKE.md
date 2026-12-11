@@ -27,16 +27,16 @@ reaches the ledger as `non expected character 0x2e in Daml-LF Party`.
 
 ```bash
 # committed update
-UPDATE_ID=$(dpm trace submit --submitter "$LEDGER" --act-as "$ISSUER" \
+UPDATE_ID=$(dpm trace submit --ledger-url "$LEDGER" --act-as "$ISSUER" \
   --template '#asset:Asset:Asset' \
   --arg issuer="$ISSUER" --arg owner="$ALICE" --arg name=GOLD --arg quantity=100)
-dpm trace "$UPDATE_ID" --submitter "$LEDGER" --read-as "$ISSUER"
+dpm trace "$UPDATE_ID" --ledger-url "$LEDGER" --read-as "$ISSUER"
 
 # the same update as another party: a different projection
-dpm trace "$UPDATE_ID" --submitter "$LEDGER" --read-as "$ALICE"
+dpm trace "$UPDATE_ID" --ledger-url "$LEDGER" --read-as "$ALICE"
 
 # artifact round-trip, with no ledger connection
-dpm trace "$UPDATE_ID" --submitter "$LEDGER" --read-as "$ISSUER" --export /tmp/trace.json
+dpm trace "$UPDATE_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" --export /tmp/trace.json
 dpm trace open /tmp/trace.json
 ```
 
@@ -48,11 +48,11 @@ nothing. It is controlled by the owner, and archives the contract, so each run
 needs a fresh one:
 
 ```bash
-CID=$(dpm trace "$UPDATE_ID" --submitter "$LEDGER" --read-as "$ISSUER" --print-json \
+CID=$(dpm trace "$UPDATE_ID" --ledger-url "$LEDGER" --read-as "$ISSUER" --print-json \
   | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next(e["contractId"] for e in d["eventsById"].values() if e.get("contractId")))')
-BURN_ID=$(dpm trace submit --submitter "$LEDGER" --act-as "$ALICE" \
+BURN_ID=$(dpm trace submit --ledger-url "$LEDGER" --act-as "$ALICE" \
   --template '#asset:Asset:Asset' --choice Burn --contract-id "$CID")
-dpm trace "$BURN_ID" --submitter "$LEDGER" --read-as "$ISSUER"
+dpm trace "$BURN_ID" --ledger-url "$LEDGER" --read-as "$ISSUER"
 ```
 
 Expected: `EXERCISE Asset:Asset.Burn` with `consuming: true` and `x1 archive`.

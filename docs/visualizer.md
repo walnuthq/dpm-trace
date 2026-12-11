@@ -6,7 +6,7 @@ involved a party, what a forty-field contract actually contains, what the
 transaction left behind.
 
 ```bash
-dpm trace <update-id> --submitter <url> --read-as '<party-id>' --visualize
+dpm trace <update-id> --ledger-url <url> --read-as '<party-id>' --visualize
 dpm trace open trace.json --visualize
 ```
 

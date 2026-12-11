@@ -20,7 +20,7 @@ import (
 // is how integration tests capture a rejection.
 func runSubmit(args []string) int {
 	if wantsHelp(args) {
-		commandHelp(os.Stdout, "dpm trace submit --submitter <url> --act-as <party> --template <id> [flags]", "Submit a command and print the resulting update id.", submitFlags, "")
+		commandHelp(os.Stdout, "dpm trace submit --ledger-url <url> --act-as <party> --template <id> [flags]", "Submit a command and print the resulting update id.", submitFlags, "")
 		return 0
 	}
 	opts, spec, rc := parseSubmissionFlags("submit", args)
@@ -40,7 +40,7 @@ func runSubmit(args []string) int {
 	}
 	readAs := excludeParties(ledger.ParseParties(append(opts.readAs, opts.party...)), actAs)
 	if opts.ledgerURL == "" {
-		fmt.Fprintln(os.Stderr, "error: --submitter/--participant-url/--ledger-url is required")
+		fmt.Fprintln(os.Stderr, "error: --ledger-url is required")
 		return 1
 	}
 

@@ -9,9 +9,9 @@
 # Create-and-trace pattern. lit and FileCheck read their keywords anywhere in a
 # line, so the lines below carry none. To use them, prefix the command lines and
 # the expected line the way the smoke check below does.
-#   ID=$(%dpm submit --submitter %ledger %auth --act-as %alice \
+#   ID=$(%dpm submit --ledger-url %ledger %auth --act-as %alice \
 #          --template '#<package-name>:<Module>:<Template>' --arg field=value) \
-#     && %dpm trace "$ID" --submitter %ledger %auth --read-as %alice --color never | FileCheck %s
+#     && %dpm trace "$ID" --ledger-url %ledger %auth --read-as %alice --color never | FileCheck %s
 #   CREATE <Module>:<Template>
 #
 # Smoke check (passes out of the box; proves %dpm and the harness are wired):
