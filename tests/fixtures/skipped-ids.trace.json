@@ -1,0 +1,90 @@
+{
+  "schema": "dpm-trace/trace-artifact/v0",
+  "createdAt": "2024-01-15T10:03:00Z",
+  "kind": "committed-update",
+  "trace": {
+    "updateId": "update-fixture-skipped-ids-0003",
+    "source": "ledger-json-api",
+    "sourceUrl": "http://localhost:7575/v2/updates/update-by-id",
+    "projection": {
+      "source": "ledger-json-api",
+      "participantScoped": true,
+      "readAs": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+      "notGlobal": true,
+      "note": "Authorized participant projection. Private data outside these party rights is not available."
+    },
+    "recordTime": "2024-01-15T10:02:55Z",
+    "offset": "303",
+    "synchronizerId": "synchronizer::sync0000000000000000000000000000000000000000000001",
+    "rootEventIds": ["0"],
+    "eventsById": {
+      "0": {
+        "eventId": "0",
+        "kind": "exercise",
+        "template": "pkg3eeff:Asset:AssetFactory",
+        "contractId": "00eeff00112233445566778899001122eeff00112233445566778899001100aa",
+        "choice": "Transfer",
+        "consuming": false,
+        "actingParties": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+        "witnesses": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+        "signatories": [],
+        "observers": [],
+        "childEventIds": ["2", "3"],
+        "payload": null,
+        "argument": {"inputCid": "00eeff00112233445566778899001122eeff00112233445566778899001100bb"},
+        "result": null
+      },
+      "2": {
+        "eventId": "2",
+        "kind": "exercise",
+        "template": "pkg3eeff:Asset:Asset",
+        "contractId": "00eeff00112233445566778899001122eeff00112233445566778899001100bb",
+        "choice": "Archive",
+        "consuming": true,
+        "actingParties": ["Issuer::cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc000003"],
+        "witnesses": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+        "signatories": [],
+        "observers": [],
+        "childEventIds": [],
+        "payload": null,
+        "argument": {},
+        "result": {}
+      },
+      "3": {
+        "eventId": "3",
+        "kind": "create",
+        "template": "pkg3eeff:Asset:Asset",
+        "contractId": "00eeff00112233445566778899001122eeff00112233445566778899001100cc",
+        "choice": null,
+        "consuming": null,
+        "actingParties": [],
+        "witnesses": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+        "signatories": ["Issuer::cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc000003"],
+        "observers": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+        "childEventIds": [],
+        "payload": {"owner": "Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"},
+        "argument": null,
+        "result": null
+      }
+    }
+  },
+  "participant": {
+    "ledgerUrl": "http://localhost:7575",
+    "scanUrl": null,
+    "readAs": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"]
+  },
+  "packages": {
+    "available": false,
+    "packageIds": ["pkg3eeff"],
+    "darPaths": [],
+    "debugInfoPaths": [],
+    "missingDarPaths": [],
+    "missingDebugInfoPaths": [],
+    "status": "package ids captured; package/source metadata must be supplied by local project or registry"
+  },
+  "privacy": {
+    "scope": "Authorized participant projection.",
+    "readAs": ["Alice::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000001"],
+    "missingPrivateDataPolicy": "private data outside this participant projection is not present in the artifact"
+  }
+}

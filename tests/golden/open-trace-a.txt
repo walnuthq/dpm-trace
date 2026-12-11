@@ -27,3 +27,5 @@ Trace
     ├── signatories: Alice
     ├── witnesses: Alice
     └── payload: { owner: Alice, count: 0 }
+
+note: witnesses shows only read-as parties; other parties may also see these events.

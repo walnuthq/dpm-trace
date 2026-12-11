@@ -69,6 +69,28 @@ func PrettyTrace(w io.Writer, trace *model.Trace, color Color, index *source.Ind
 	for i, eventID := range trace.RootEventIDs {
 		eventTree(w, trace, eventID, "", i == len(trace.RootEventIDs)-1, color, ctx, index)
 	}
+	// Say what the Ledger API leaves out, so it is not taken for dropped data.
+	if trace.Projection.ParticipantScope && len(trace.Projection.ReadAs) > 0 {
+		fmt.Fprintln(w)
+		if hasSkippedNodeIDs(trace) {
+			fmt.Fprintln(w, color.Apply("note: ids can skip: the Ledger API never returns fetches, and returns an event only if a read-as party is part of it.", "gray"))
+		}
+		fmt.Fprintln(w, color.Apply("note: witnesses shows only read-as parties; other parties may also see these events.", "gray"))
+	}
+}
+
+// hasSkippedNodeIDs reports whether the numeric node ids skip a number. The ledger
+// numbers every node, but returns no fetches and no nodes outside the view.
+func hasSkippedNodeIDs(trace *model.Trace) bool {
+	maxID := -1
+	for id := range trace.EventsByID {
+		n, err := strconv.Atoi(id)
+		if err != nil || n < 0 {
+			return false
+		}
+		maxID = max(maxID, n)
+	}
+	return maxID+1 > len(trace.EventsByID)
 }
 
 // glyphSet is the four pieces a tree is drawn from.
