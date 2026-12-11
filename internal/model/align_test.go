@@ -163,3 +163,43 @@ func TestPairsDropWitnessesOnlyAcrossProjections(t *testing.T) {
 		t.Errorf("two updates: %d witness changes, want 1", n)
 	}
 }
+
+func withContract(r CompareRow, cid string) CompareRow {
+	r.ContractID = cid
+	return r
+}
+
+// A node id numbers the transaction as one participant sees it. Alice reads a
+// transfer on her participant, Bob the same update on his: the new asset is
+// node 1 for Alice and node 0 for Bob, so the views pair by contract id.
+func TestPairsAcrossParticipantsByContractID(t *testing.T) {
+	alice := []CompareRow{withContract(row("0", "Transfer", withContract(row("1", ""), "c-new")), "c-old")}
+	bob := []CompareRow{withContract(row("0", ""), "c-new")}
+	c := &Comparison{
+		Left: TraceSummary{UpdateID: "u1"}, Right: TraceSummary{UpdateID: "u1"},
+		LeftRoots: alice, RightRoots: bob,
+	}
+	pairs := c.Pairs()
+	if got, want := shape(pairs), "<0(=1)"; got != want {
+		t.Fatalf("got %s, want %s", got, want)
+	}
+	if got := pairs[0].Children[0].Right.EventID; got != "0" {
+		t.Errorf("bob's create keeps its own id: got %q, want 0", got)
+	}
+}
+
+func TestIDsAgree(t *testing.T) {
+	same := identities([]CompareRow{withContract(row("1", "Archive"), "c1")})
+	sameOther := identities([]CompareRow{withContract(row("0", "Accept", withContract(row("1", "Archive"), "c1")), "c0")})
+	if !idsAgree(same, sameOther) {
+		t.Error("one participant's views should agree")
+	}
+	moved := identities([]CompareRow{withContract(row("0", ""), "c1")})
+	if idsAgree(identities([]CompareRow{withContract(row("1", ""), "c1")}), moved) {
+		t.Error("the same contract at two ids should not agree")
+	}
+	reused := identities([]CompareRow{withContract(row("0", ""), "c9")})
+	if idsAgree(identities([]CompareRow{withContract(row("0", "Transfer"), "c1")}), reused) {
+		t.Error("one id holding two events should not agree")
+	}
+}

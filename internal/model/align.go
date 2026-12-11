@@ -38,11 +38,103 @@ func (c *Comparison) Pairs() []RowPair {
 	if c.Left.UpdateID == "" || c.Left.UpdateID != c.Right.UpdateID {
 		return PositionalPairs(c.LeftRoots, c.RightRoots)
 	}
-	pairs := AlignByEventID(c.LeftRoots, c.RightRoots)
+	pairs := alignProjections(c.LeftRoots, c.RightRoots)
 	if sameParties(c.Left.ReadAs, c.Right.ReadAs) {
 		return pairs
 	}
 	return withoutWitnesses(pairs)
+}
+
+// alignProjections pairs two views of one update. A node id numbers the
+// transaction as one participant sees it, so ids pair only when both views
+// agree on them, as views from one participant do. Views from two
+// participants pair by contract id instead, the one id every participant
+// shares.
+func alignProjections(left, right []CompareRow) []RowPair {
+	l, r := identities(left), identities(right)
+	if idsAgree(l, r) {
+		return AlignByEventID(left, right)
+	}
+	byID := map[string]string{} // right event id -> left event id of the same event
+	for key, rid := range r {
+		if lid, ok := l[key]; ok {
+			byID[rid] = lid
+		}
+	}
+	original := map[string]CompareRow{}
+	pairs := AlignByEventID(left, renameRows(right, byID, original))
+	return restoreRows(pairs, original)
+}
+
+// identities maps each event's identity to its id: kind, template, choice and
+// contract id, numbered by occurrence in preorder for repeats.
+func identities(roots []CompareRow) map[string]string {
+	out := map[string]string{}
+	seen := map[string]int{}
+	var walk func(rows []CompareRow)
+	walk = func(rows []CompareRow) {
+		for _, row := range rows {
+			key := rowKey(row) + "\x00" + row.ContractID
+			seen[key]++
+			out[key+"\x00"+strconv.Itoa(seen[key])] = row.EventID
+			walk(row.Children)
+		}
+	}
+	walk(roots)
+	return out
+}
+
+// idsAgree reports whether every event both sides hold sits at the same id,
+// and every id both sides use holds the same event.
+func idsAgree(left, right map[string]string) bool {
+	leftAt, rightAt := map[string]string{}, map[string]string{}
+	for key, id := range left {
+		leftAt[id] = key
+	}
+	for key, id := range right {
+		rightAt[id] = key
+		if lid, ok := left[key]; ok && lid != id {
+			return false
+		}
+	}
+	for id, key := range rightAt {
+		if lkey, ok := leftAt[id]; ok && lkey != key {
+			return false
+		}
+	}
+	return true
+}
+
+// renameRows gives each right event the left id of the same event, and every
+// other right event an id no left event can hold. original keeps the rows by
+// their new id.
+func renameRows(rows []CompareRow, byID map[string]string, original map[string]CompareRow) []CompareRow {
+	out := make([]CompareRow, len(rows))
+	for i, row := range rows {
+		renamed := row
+		if lid, ok := byID[row.EventID]; ok {
+			renamed.EventID = lid
+		} else {
+			renamed.EventID = "right:" + row.EventID
+		}
+		original[renamed.EventID] = row
+		renamed.Children = renameRows(row.Children, byID, original)
+		out[i] = renamed
+	}
+	return out
+}
+
+// restoreRows puts the right rows back under their own ids.
+func restoreRows(pairs []RowPair, original map[string]CompareRow) []RowPair {
+	out := make([]RowPair, len(pairs))
+	for i, p := range pairs {
+		if p.RightOK {
+			p.Right = original[p.Right.EventID]
+		}
+		p.Children = restoreRows(p.Children, original)
+		out[i] = p
+	}
+	return out
 }
 
 func sameParties(a, b []string) bool {
