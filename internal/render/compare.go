@@ -16,7 +16,7 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 		return
 	}
 
-	nValue, nOnlyA, nOnlyB := countEventDiffs(c.LeftRoots, c.RightRoots)
+	nValue, nOnlyA, nOnlyB := countEventDiffs(c.Pairs())
 	if total := nValue + nOnlyA + nOnlyB; total > 0 {
 		var parts []string
 		if nValue > 0 {
@@ -46,7 +46,7 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 	fmt.Fprintln(w)
 
 	fmt.Fprintln(w, "  Events")
-	printEventRowsCompact(w, c.LeftRoots, c.RightRoots, color, "    ", 50)
+	printEventRowsCompact(w, c.Pairs(), color, "    ", 50)
 	fmt.Fprintln(w)
 
 	readAs := c.Left.ReadAs
@@ -82,7 +82,7 @@ func UpdateComparison(w io.Writer, c *model.Comparison, color Color, compact boo
 // workflow create contracts with new ids, so counting them made --exit-code
 // fail a baseline check whose output said "no differences".
 func UpdateComparisonDiffers(c *model.Comparison) bool {
-	nValue, nOnlyA, nOnlyB := countEventDiffs(c.LeftRoots, c.RightRoots)
+	nValue, nOnlyA, nOnlyB := countEventDiffs(c.Pairs())
 	return nValue+nOnlyA+nOnlyB > 0
 }
 
@@ -101,7 +101,7 @@ func updateComparisonFull(w io.Writer, c *model.Comparison, color Color) {
 	PrintCountDiff(w, c.LeftCounts, c.RightCounts, color)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, color.Apply("Root events", "cyan", "bold"))
-	printEventDiff(w, c.LeftRoots, c.RightRoots, updateSides, color)
+	printEventDiff(w, c.Pairs(), updateSides, color)
 	if len(c.TemplatesOnlyInLeft) > 0 || len(c.TemplatesOnlyInRight) > 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, color.Apply("Template differences", "cyan", "bold"))
@@ -257,90 +257,75 @@ func rowAnnotation(left, right model.CompareRow) string {
 	return compactChanges(changed)
 }
 
-func countEventDiffs(left, right []model.CompareRow) (nValue, nOnlyA, nOnlyB int) {
-	n := len(left)
-	if len(right) > n {
-		n = len(right)
-	}
-	for i := 0; i < n; i++ {
-		lr, lok := rowAt(left, i)
-		rr, rok := rowAt(right, i)
+// countEventDiffs counts the differences the compact view lists: changed
+// paired events and every one-sided event, children included.
+func countEventDiffs(pairs []model.RowPair) (nValue, nOnlyA, nOnlyB int) {
+	for _, p := range pairs {
 		switch {
-		case lok && rok:
-			if compareKey(lr) == compareKey(rr) {
-				if len(changedRowFields(lr, rr)) > 0 {
-					nValue++
-				}
-				// Children carry the rest of the transaction. Counting only
-				// roots let a consuming exercise whose child create changed be
-				// summarised as "no differences" while the printer, which does
-				// recurse, listed that very difference underneath.
-				cValue, cOnlyA, cOnlyB := countEventDiffs(lr.Children, rr.Children)
-				nValue += cValue
-				nOnlyA += cOnlyA
-				nOnlyB += cOnlyB
-			} else {
-				nOnlyA++
-				nOnlyB++
+		case p.Matched():
+			if len(changedRowFields(p.Left, p.Right)) > 0 {
+				nValue++
 			}
-		case lok:
+		case p.Mismatched():
+			nOnlyA++
+			nOnlyB++
+		case p.LeftOK:
 			nOnlyA++
 		default:
 			nOnlyB++
 		}
+		cValue, cOnlyA, cOnlyB := countEventDiffs(p.Children)
+		nValue += cValue
+		nOnlyA += cOnlyA
+		nOnlyB += cOnlyB
 	}
 	return
 }
 
-func printEventRowsCompact(w io.Writer, left, right []model.CompareRow, color Color, indent string, col int) {
-	n := len(left)
-	if len(right) > n {
-		n = len(right)
-	}
-	for i := 0; i < n; i++ {
-		lr, lok := rowAt(left, i)
-		rr, rok := rowAt(right, i)
-		printEventRowCompact(w, lr, lok, rr, rok, color, indent, col)
+func printEventRowsCompact(w io.Writer, pairs []model.RowPair, color Color, indent string, col int) {
+	for _, p := range pairs {
+		printEventRowCompact(w, p, color, indent, col)
 	}
 }
 
-func printEventRowCompact(w io.Writer, lr model.CompareRow, lok bool, rr model.CompareRow, rok bool, color Color, indent string, col int) {
+func printEventRowCompact(w io.Writer, p model.RowPair, color Color, indent string, col int) {
+	lr, rr := p.Left, p.Right
 	switch {
-	case lok && rok:
-		if compareKey(lr) == compareKey(rr) {
-			if len(changedRowFields(lr, rr)) == 0 {
-				annotation := ""
-				if obj, ok := lr.Value.(*model.Object); ok && obj.Len() > 0 {
-					annotation = fieldsMatchLabel(obj.Len())
-				}
-				fmt.Fprintf(w, "%s%s %-*s %s\n", indent, color.Apply("=", "green"), col, compactEventLabel(lr), annotation)
-			} else {
-				fmt.Fprintf(w, "%s%s %-*s %s\n", indent, color.Apply("~", "yellow"), col, compactEventLabel(lr), rowAnnotation(lr, rr))
+	case p.Matched():
+		if len(changedRowFields(lr, rr)) == 0 {
+			annotation := ""
+			if obj, ok := lr.Value.(*model.Object); ok && obj.Len() > 0 {
+				annotation = fieldsMatchLabel(obj.Len())
 			}
-			if len(lr.Children) > 0 || len(rr.Children) > 0 {
-				printEventRowsCompact(w, lr.Children, rr.Children, color, indent+"  ", col)
-			}
-			return
+			line := fmt.Sprintf("%s%s %-*s %s", indent, color.Apply("=", "green"), col, compactEventLabel(lr), annotation)
+			fmt.Fprintln(w, strings.TrimRight(line, " "))
+		} else {
+			fmt.Fprintf(w, "%s%s %-*s %s\n", indent, color.Apply("~", "yellow"), col, compactEventLabel(lr), rowAnnotation(lr, rr))
 		}
+		printEventRowsCompact(w, p.Children, color, indent+"  ", col)
+	case p.Mismatched():
 		fmt.Fprintf(w, "%s%s %-*s only in A\n", indent, color.Apply("-", "red"), col, compactEventLabel(lr))
-		for _, child := range lr.Children {
-			printEventRowCompact(w, child, true, model.CompareRow{}, false, color, indent+"  ", col)
-		}
+		printEventRowsCompact(w, side(p.Children, true), color, indent+"  ", col)
 		fmt.Fprintf(w, "%s%s %-*s only in B\n", indent, color.Apply("+", "green"), col, compactEventLabel(rr))
-		for _, child := range rr.Children {
-			printEventRowCompact(w, model.CompareRow{}, false, child, true, color, indent+"  ", col)
-		}
-	case lok:
+		printEventRowsCompact(w, side(p.Children, false), color, indent+"  ", col)
+	case p.LeftOK:
 		fmt.Fprintf(w, "%s%s %-*s only in A\n", indent, color.Apply("-", "red"), col, compactEventLabel(lr))
-		for _, child := range lr.Children {
-			printEventRowCompact(w, child, true, model.CompareRow{}, false, color, indent+"  ", col)
-		}
-	case rok:
+		printEventRowsCompact(w, p.Children, color, indent+"  ", col)
+	default:
 		fmt.Fprintf(w, "%s%s %-*s only in B\n", indent, color.Apply("+", "green"), col, compactEventLabel(rr))
-		for _, child := range rr.Children {
-			printEventRowCompact(w, model.CompareRow{}, false, child, true, color, indent+"  ", col)
+		printEventRowsCompact(w, p.Children, color, indent+"  ", col)
+	}
+}
+
+// side picks the children of a mismatched pair that belong to one side.
+func side(pairs []model.RowPair, left bool) []model.RowPair {
+	var out []model.RowPair
+	for _, p := range pairs {
+		if p.LeftOK == left {
+			out = append(out, p)
 		}
 	}
+	return out
 }
 
 // diffSides names the two sides of a tree diff. The names are padded to the
@@ -364,20 +349,15 @@ func (s diffSides) label(side, suffix string) string {
 }
 
 // printEventDiff ports print_event_diff (the --full root event list).
-func printEventDiff(w io.Writer, left, right []model.CompareRow, sides diffSides, color Color) {
-	if len(left) == 0 && len(right) == 0 {
+func printEventDiff(w io.Writer, pairs []model.RowPair, sides diffSides, color Color) {
+	if len(pairs) == 0 {
 		fmt.Fprintln(w, "  no root events")
 		return
 	}
-	n := len(left)
-	if len(right) > n {
-		n = len(right)
-	}
-	for i := 0; i < n; i++ {
-		lr, lok := rowAt(left, i)
-		rr, rok := rowAt(right, i)
+	for i, p := range pairs {
+		lr, rr := p.Left, p.Right
 		switch {
-		case lok && rok && exactKey(lr) == exactKey(rr):
+		case p.Matched() && exactKey(lr) == exactKey(rr):
 			// "same" is about this event; a subtree below it can still differ,
 			// and saying nothing about that reported a changed transaction as
 			// unchanged.
@@ -388,27 +368,30 @@ func printEventDiff(w io.Writer, left, right []model.CompareRow, sides diffSides
 			if len(changes) > 0 {
 				label, labelColor = "values differ", "yellow"
 			}
-			if childValue, childOnlyA, childOnlyB := countEventDiffs(lr.Children, rr.Children); childValue+childOnlyA+childOnlyB > 0 {
+			if childValue, childOnlyA, childOnlyB := countEventDiffs(p.Children); childValue+childOnlyA+childOnlyB > 0 {
 				label += ", children differ"
 			}
 			fmt.Fprintf(w, "  [%d] %-72s %s\n", i, eventRowText(lr), color.Apply(label, labelColor))
 			for _, change := range changes {
 				fmt.Fprintf(w, "      %s\n", color.Apply(change, "yellow"))
 			}
-			printChildDiff(w, lr.Children, rr.Children, sides, color)
-		case lok && rok && compareKey(lr) == compareKey(rr):
+			printChildDiff(w, p.Children, sides, color)
+		case p.Matched():
 			fmt.Fprintf(w, "  [%d] %-72s %s\n", i, eventRowText(lr), color.Apply("same shape", "yellow"))
 			for _, change := range changedRowFields(lr, rr) {
 				fmt.Fprintf(w, "      %s\n", color.Apply(change, "yellow"))
 			}
-			printChildDiff(w, lr.Children, rr.Children, sides, color)
-		case lok && rok:
+			printChildDiff(w, p.Children, sides, color)
+		case p.Mismatched():
 			fmt.Fprintf(w, "  [%d] %s %s\n", i, sides.label(sides.a, ""), eventRowText(lr))
 			fmt.Fprintf(w, "      %s %s\n", sides.label(sides.b, ""), eventRowText(rr))
-		case lok:
+			printChildDiff(w, p.Children, sides, color)
+		case p.LeftOK:
 			fmt.Fprintf(w, "  [%d] %s %s\n", i, sides.label(sides.a, " only"), eventRowText(lr))
-		case rok:
+			printChildDiff(w, p.Children, sides, color)
+		default:
 			fmt.Fprintf(w, "  [%d] %s %s\n", i, sides.label(sides.b, " only"), eventRowText(rr))
+			printChildDiff(w, p.Children, sides, color)
 		}
 	}
 }
@@ -546,29 +529,27 @@ func equalStringSlices(a, b []string) bool {
 	return true
 }
 
-// printChildDiff walks the subtree below a matched event, so a difference that
-// lives in a child is visible where the parent is reported.
-func printChildDiff(w io.Writer, left, right []model.CompareRow, sides diffSides, color Color) {
-	n := len(left)
-	if len(right) > n {
-		n = len(right)
-	}
-	for i := 0; i < n; i++ {
-		lr, lok := rowAt(left, i)
-		rr, rok := rowAt(right, i)
+// printChildDiff walks the subtree below an event, so a difference that lives
+// in a child is visible where the parent is reported.
+func printChildDiff(w io.Writer, pairs []model.RowPair, sides diffSides, color Color) {
+	for _, p := range pairs {
+		lr, rr := p.Left, p.Right
 		switch {
-		case lok && rok && compareKey(lr) == compareKey(rr):
+		case p.Matched():
 			for _, change := range changedRowFields(lr, rr) {
 				fmt.Fprintf(w, "      %s %s\n", eventRowText(lr), color.Apply(change, "yellow"))
 			}
-			printChildDiff(w, lr.Children, rr.Children, sides, color)
-		case lok && rok:
+			printChildDiff(w, p.Children, sides, color)
+		case p.Mismatched():
 			fmt.Fprintf(w, "      %s %s\n", sides.label(sides.a, ""), eventRowText(lr))
 			fmt.Fprintf(w, "      %s %s\n", sides.label(sides.b, ""), eventRowText(rr))
-		case lok:
+			printChildDiff(w, p.Children, sides, color)
+		case p.LeftOK:
 			fmt.Fprintf(w, "      %s %s\n", eventRowText(lr), color.Apply(sides.a+" only", "yellow"))
-		case rok:
+			printChildDiff(w, p.Children, sides, color)
+		default:
 			fmt.Fprintf(w, "      %s %s\n", eventRowText(rr), color.Apply(sides.b+" only", "yellow"))
+			printChildDiff(w, p.Children, sides, color)
 		}
 	}
 }

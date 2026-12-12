@@ -18,7 +18,7 @@ import (
 func PreparedUpdateComparison(w io.Writer, c *model.PreparedComparison, color Color, compact bool) {
 	var nValue, nOnlyA, nOnlyB int
 	if c.TreeCompared {
-		nValue, nOnlyA, nOnlyB = countEventDiffs(c.PreparedTree, c.CommittedTree)
+		nValue, nOnlyA, nOnlyB = countEventDiffs(model.PositionalPairs(c.PreparedTree, c.CommittedTree))
 	} else {
 		nValue, nOnlyA, nOnlyB = countCommandEventDiffs(c.Commands, c.RootEvents)
 	}
@@ -59,7 +59,7 @@ func PreparedUpdateComparison(w io.Writer, c *model.PreparedComparison, color Co
 
 	fmt.Fprintln(w, "  Events")
 	if c.TreeCompared {
-		printEventRowsCompact(w, c.PreparedTree, c.CommittedTree, color, "    ", 50)
+		printEventRowsCompact(w, model.PositionalPairs(c.PreparedTree, c.CommittedTree), color, "    ", 50)
 	} else {
 		printCommandEventRowsCompact(w, c.Commands, c.RootEvents, color, "    ", 50)
 		fmt.Fprintln(w, color.Apply("    child events not compared: "+c.TreeSkipped, "dim"))
@@ -107,7 +107,7 @@ func preparedUpdateFull(w io.Writer, c *model.PreparedComparison, color Color, h
 
 	if c.TreeCompared {
 		fmt.Fprintln(w, color.Apply("Event diff", "cyan", "bold"))
-		printEventDiff(w, c.PreparedTree, c.CommittedTree, preparedSides, color)
+		printEventDiff(w, model.PositionalPairs(c.PreparedTree, c.CommittedTree), preparedSides, color)
 		fmt.Fprintln(w)
 	} else {
 		preparedFieldDiff(w, c, color)
@@ -162,7 +162,7 @@ func preparedFieldDiff(w io.Writer, c *model.PreparedComparison, color Color) {
 // and the committed update differ.
 func PreparedUpdateComparisonDiffers(c *model.PreparedComparison) bool {
 	if c.TreeCompared {
-		nValue, nOnlyA, nOnlyB := countEventDiffs(c.PreparedTree, c.CommittedTree)
+		nValue, nOnlyA, nOnlyB := countEventDiffs(model.PositionalPairs(c.PreparedTree, c.CommittedTree))
 		return nValue+nOnlyA+nOnlyB > 0
 	}
 	return preparedUpdateHasDifferences(c.Commands, c.RootEvents)

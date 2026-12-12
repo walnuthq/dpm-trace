@@ -1,0 +1,13 @@
+$ dpm trace compare tests/fixtures/compare/transfer-alice.json tests/fixtures/compare/transfer-bob.json --color never
+--- exit: 0
+--- stdout:
+✗ 1 difference (1 only-in-A)     kind: update-vs-update
+
+  A  update 12202daf1...  @ offset 80   (baseline)
+  B  update 12202daf1...  @ offset 36   (candidate)
+
+  Events
+    - exercise Asset:Asset.Transfer                      only in A
+      = create Asset:Asset                                 (4 fields match)
+
+  Context   read-as Alice::12202128...15db55   sync 2026-12-11T10:09:56.768471Z

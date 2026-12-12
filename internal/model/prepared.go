@@ -255,7 +255,7 @@ func (c *PreparedComparison) JSON() map[string]any {
 	}
 	changes := []any{}
 	if c.TreeCompared {
-		rowChanges(c.PreparedTree, c.CommittedTree, &changes)
+		rowChanges(PositionalPairs(c.PreparedTree, c.CommittedTree), &changes)
 	} else {
 		commandChanges(c.Commands, c.RootEvents, &changes)
 	}

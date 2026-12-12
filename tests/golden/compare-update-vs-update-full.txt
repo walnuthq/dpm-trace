@@ -18,6 +18,7 @@ Event counts
 Root events
   [0] baseline:  CREATE Counter:Counter (00aabbcc001122334455667788990011aabbcc0011223...)
       candidate: EXERCISE Token:Token.Transfer (00ccddee001122334455667788990011ccddee0011223...)
+      CREATE Token:Token (00ccddee001122334455667788990011ccddee0011223...) candidate only
 
 Template differences
   only in baseline:
