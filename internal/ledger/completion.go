@@ -26,7 +26,7 @@ type CompletionLookup struct {
 // Ports fetch_completion_by_command_id.
 func (c *Client) FetchCompletion(lookup CompletionLookup) (*model.Completion, error) {
 	if c.BaseURL == "" {
-		return nil, fmt.Errorf("--submitter/--participant-url/--ledger-url is required")
+		return nil, fmt.Errorf("--ledger-url is required")
 	}
 	if len(lookup.Parties) == 0 {
 		return nil, fmt.Errorf("--act-as, --read-as, or --party is required for completion lookup")

@@ -342,17 +342,17 @@ func TestPartyFlagsRejectAnEmptyValue(t *testing.T) {
 		name string
 		args []string
 	}{
-		{"trace read-as", []string{"some-update-id", "--submitter", "http://127.0.0.1:1", "--read-as", ""}},
-		{"trace party", []string{"some-update-id", "--submitter", "http://127.0.0.1:1", "--party", ""}},
+		{"trace read-as", []string{"some-update-id", "--ledger-url", "http://127.0.0.1:1", "--read-as", ""}},
+		{"trace party", []string{"some-update-id", "--ledger-url", "http://127.0.0.1:1", "--party", ""}},
 		// The mixed case is the one that bit: one good party hides one empty.
-		{"trace mixed", []string{"some-update-id", "--submitter", "http://127.0.0.1:1", "--read-as", "", "--read-as", "Alice::1220aa"}},
+		{"trace mixed", []string{"some-update-id", "--ledger-url", "http://127.0.0.1:1", "--read-as", "", "--read-as", "Alice::1220aa"}},
 		// On the completion path a narrowed party set reads as "your failed
 		// submission is not in this window" -- the same plausible-but-wrong
 		// answer, from a different command.
-		{"trace act-as", []string{"--command-id", "c1", "--submitter", "http://127.0.0.1:1", "--act-as", ""}},
-		{"trace act-as mixed", []string{"--command-id", "c1", "--submitter", "http://127.0.0.1:1", "--act-as", "", "--act-as", "Alice::1220aa"}},
-		{"compare read-as", []string{"--update", artifact, "--submitter", "http://127.0.0.1:1", "--read-as", ""}},
-		{"compare act-as", []string{"--update", artifact, "--submitter", "http://127.0.0.1:1", "--act-as", ""}},
+		{"trace act-as", []string{"--command-id", "c1", "--ledger-url", "http://127.0.0.1:1", "--act-as", ""}},
+		{"trace act-as mixed", []string{"--command-id", "c1", "--ledger-url", "http://127.0.0.1:1", "--act-as", "", "--act-as", "Alice::1220aa"}},
+		{"compare read-as", []string{"--update", artifact, "--ledger-url", "http://127.0.0.1:1", "--read-as", ""}},
+		{"compare act-as", []string{"--update", artifact, "--ledger-url", "http://127.0.0.1:1", "--act-as", ""}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var code int
@@ -525,7 +525,7 @@ func TestSubmitExportWritesTheResponse(t *testing.T) {
 	export := filepath.Join(t.TempDir(), "rejection.json")
 	stdout, stderr, code := capture(t, func() int {
 		return runSubmit([]string{
-			"--submitter", server.URL, "--act-as", "Alice::1220aa",
+			"--ledger-url", server.URL, "--act-as", "Alice::1220aa",
 			"--template", "pkg:M:T", "--arg", "x=1",
 			"--allow-fail", "--export", export, "--color", "never",
 		})
@@ -561,7 +561,7 @@ func TestSubmitExportWritesTheResponse(t *testing.T) {
 func TestSubmissionFlagsMatchEachCommand(t *testing.T) {
 	submitOnly := []string{"--allow-fail"}
 	shared := []string{
-		"--submitter", "--act-as", "--read-as", "--party", "--token",
+		"--ledger-url", "--act-as", "--read-as", "--party", "--token",
 		"--token-file", "--config", "--template", "--contract-id", "--choice",
 		"--arg", "--args-json", "--args-file", "--commands", "--command-json",
 		"--command-id", "--user-id", "--export", "--out", "--print-json",
@@ -576,7 +576,7 @@ func TestSubmissionFlagsMatchEachCommand(t *testing.T) {
 	rejects := func(run func([]string) int, flag string) bool {
 		t.Helper()
 		_, stderr, _ := capture(t, func() int {
-			return run([]string{"--submitter", "http://127.0.0.1:1", flag, "x"})
+			return run([]string{"--ledger-url", "http://127.0.0.1:1", flag, "x"})
 		})
 		return strings.Contains(stderr, "unknown flag "+strconv.Quote(flag))
 	}
@@ -722,7 +722,7 @@ func TestCompareCompletionLookupCarriesItsWindow(t *testing.T) {
 	_, _, _ = capture(t, func() int {
 		return runCompare([]string{
 			"--prepared", repoPath("examples", "transfer.prepared.json"),
-			"--command-id", "c1", "--submitter", server.URL, "--act-as", "Alice::1220aa",
+			"--command-id", "c1", "--ledger-url", server.URL, "--act-as", "Alice::1220aa",
 			"--begin-exclusive", "42", "--completion-limit", "500",
 			"--completion-timeout-ms", "250", "--completion-user-id", "someone",
 		})
@@ -737,6 +737,40 @@ func TestCompareCompletionLookupCarriesItsWindow(t *testing.T) {
 	for _, want := range []string{"42", "someone"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("request body does not carry %s: %s", want, body)
+		}
+	}
+}
+
+// The old URL and token-file spellings still work in every command that had
+// them, and each use says what to type instead.
+func TestDeprecatedFlagsWarnAndStillParse(t *testing.T) {
+	commands := []struct {
+		name string
+		run  func([]string) int
+	}{
+		{"trace", func(a []string) int { return runTrace(append([]string{"some-update-id"}, a...)) }},
+		{"compare", func(a []string) int { return runCompare(append([]string{"id-a", "id-b"}, a...)) }},
+		{"prepare", runPrepare},
+		{"submit", runSubmit},
+	}
+	for _, cmd := range commands {
+		for old, replacement := range deprecatedFlags {
+			value := "http://127.0.0.1:1"
+			if replacement == "--token-file" {
+				value = filepath.Join(t.TempDir(), "missing-token")
+			}
+			_, stderr, _ := capture(t, func() int { return cmd.run([]string{old, value}) })
+			if strings.Contains(stderr, "unknown flag") {
+				t.Errorf("%s rejects %s: %q", cmd.name, old, stderr)
+			}
+			want := "warning: " + old + " is deprecated; use " + replacement
+			if !strings.Contains(stderr, want) {
+				t.Errorf("%s %s: stderr %q lacks %q", cmd.name, old, stderr, want)
+			}
+		}
+		_, stderr, _ := capture(t, func() int { return cmd.run([]string{"--ledger-url", "http://127.0.0.1:1"}) })
+		if strings.Contains(stderr, "deprecated") {
+			t.Errorf("%s warns on --ledger-url: %q", cmd.name, stderr)
 		}
 	}
 }

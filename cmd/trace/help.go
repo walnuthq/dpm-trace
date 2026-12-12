@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -17,7 +18,7 @@ import (
 // named in a closing note.
 
 type flagDoc struct {
-	name  string // "--submitter URL"
+	name  string // "--ledger-url URL"
 	usage string
 }
 
@@ -82,7 +83,7 @@ func rootHelp(w io.Writer) {
 
 	fmt.Fprintln(w, "\nExamples:")
 	for _, example := range []string{
-		"dpm trace <update-id> --submitter http://localhost:7575 --read-as '<party>'",
+		"dpm trace <update-id> --ledger-url http://localhost:7575 --read-as '<party>'",
 		"dpm trace open trace.json --visualize",
 		"dpm trace --completion-file completion.json --daml-yaml ./daml.yaml",
 		"dpm trace compare --prepared prepared.json --update <update-id>",
@@ -97,11 +98,11 @@ func rootHelp(w io.Writer) {
 }
 
 var traceFlags = []flagDoc{
-	{"--submitter URL", "Ledger JSON API base URL. Alias of --ledger-url, --participant-url."},
+	{"--ledger-url URL", "Ledger JSON API base URL."},
 	{"--scan-url URL", "Scan API base URL, e.g. https://.../api/scan."},
 	{"--read-as PARTY", "Party to read as. Repeatable. Alias of --party."},
 	{"--token TOKEN", "Bearer token for the Ledger JSON API."},
-	{"--token-file PATH", "Bearer token file. Alias of --access-token-file."},
+	{"--token-file PATH", "Bearer token file."},
 	{"--completion-file PATH", "Inspect a captured completion instead of an update."},
 	{"--daml-yaml PATH", "daml.yaml for local source diagnostics. Repeatable."},
 	{"--dar PATH", darHelp},
@@ -146,12 +147,12 @@ var openFlags = []flagDoc{
 
 var compareFlags = []flagDoc{
 	{"--prepared PATH", "Prepared artifact to compare from."},
-	{"--submitter URL", "Ledger JSON API base URL, to fetch updates by id."},
+	{"--ledger-url URL", "Ledger JSON API base URL, to fetch updates by id."},
 	{"--scan-url URL", "Scan API base URL, to fetch updates by id."},
 	{"--read-as PARTY", "Party to read as. Repeatable. Alias of --party."},
 	{"--act-as PARTY", "Submitting party, for completion lookup. Repeatable."},
 	{"--token TOKEN", "Bearer token for the Ledger JSON API."},
-	{"--token-file PATH", "Bearer token file. Alias of --access-token-file."},
+	{"--token-file PATH", "Bearer token file."},
 	{"--dar PATH", darHelp},
 	{"--config PATH", "Config JSON. Defaults to $DPM_TRACE_CONFIG (the integration runner's override), then .dpm-trace.json in this directory or a parent."},
 	{"--update PATH", "Committed trace artifact, or an update id, to compare against."},
@@ -190,11 +191,11 @@ var commandFlags = []flagDoc{
 }
 
 var connectionFlags = []flagDoc{
-	{"--submitter URL", "Ledger JSON API base URL. Alias of --ledger-url, --participant-url."},
+	{"--ledger-url URL", "Ledger JSON API base URL."},
 	{"--act-as PARTY", "Submitting party. Repeatable. Required."},
 	{"--read-as PARTY", "Additional read party. Repeatable. Alias of --party."},
 	{"--token TOKEN", "Bearer token for the Ledger JSON API."},
-	{"--token-file PATH", "Bearer token file. Alias of --access-token-file."},
+	{"--token-file PATH", "Bearer token file."},
 	{"--config PATH", "Config JSON. Defaults to $DPM_TRACE_CONFIG (the integration runner's override), then .dpm-trace.json in this directory or a parent."},
 }
 
@@ -256,12 +257,24 @@ func wantsHelp(args []string) bool {
 // flagAliases maps an accepted spelling to the flag it stands for. Each is
 // named in its target's usage text rather than given a row of its own.
 var flagAliases = map[string]string{
-	"--ledger-url":        "--submitter",
-	"--participant-url":   "--submitter",
-	"--party":             "--read-as",
+	"--party": "--read-as",
+	"--out":   "--export",
+	"--full":  "--verbose",
+}
+
+// deprecatedFlags are aliases kept for old scripts. Help omits them; using one
+// prints a warning naming its replacement.
+var deprecatedFlags = map[string]string{
+	"--submitter":         "--ledger-url",
+	"--participant-url":   "--ledger-url",
 	"--access-token-file": "--token-file",
-	"--out":               "--export",
-	"--full":              "--verbose",
+}
+
+// warnDeprecated tells the user to switch when arg is a deprecated spelling.
+func warnDeprecated(arg string) {
+	if replacement, ok := deprecatedFlags[arg]; ok {
+		fmt.Fprintf(os.Stderr, "warning: %s is deprecated; use %s\n", arg, replacement)
+	}
 }
 
 // acceptedFlags turns a help listing into the set a parser accepts, so a
@@ -276,9 +289,11 @@ func acceptedFlags(docs []flagDoc) map[string]bool {
 			}
 		}
 	}
-	for alias, target := range flagAliases {
-		if accepted[target] {
-			accepted[alias] = true
+	for _, aliases := range []map[string]string{flagAliases, deprecatedFlags} {
+		for alias, target := range aliases {
+			if accepted[target] {
+				accepted[alias] = true
+			}
 		}
 	}
 	return accepted

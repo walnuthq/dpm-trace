@@ -41,9 +41,9 @@ With explicit participant context:
 
 ```bash
 dpm trace <update-id> \
-  --submitter http://localhost:<json-ledger-api-port> \
+  --ledger-url http://localhost:<json-ledger-api-port> \
   --read-as '<party-id>' \
-  --access-token-file ./token.txt
+  --token-file ./token.txt
 ```
 
 The bearer token can also come from `--token`, `DPM_TRACE_TOKEN` or
@@ -101,7 +101,7 @@ Build a command and have the participant compute its transaction *without*
 committing it — the interactive-submission prepare step:
 
 ```bash
-dpm trace prepare --submitter <url> --act-as '<party-id>' \
+dpm trace prepare --ledger-url <url> --act-as '<party-id>' \
   --template '#pkg:Asset:Asset' --choice Transfer \
   --contract-id '<contract-id>' --arg newOwner='<party-id>' \
   --export prepared.json
@@ -155,10 +155,10 @@ Submit a command and print the update id it produced, so there is something to
 trace:
 
 ```bash
-UPDATE_ID=$(dpm trace submit --submitter <url> --act-as '<party-id>' \
+UPDATE_ID=$(dpm trace submit --ledger-url <url> --act-as '<party-id>' \
   --template '#pkg:Asset:Asset' --arg owner='<party-id>' --arg quantity=100)
 
-dpm trace "$UPDATE_ID" --submitter <url> --read-as '<party-id>'
+dpm trace "$UPDATE_ID" --ledger-url <url> --read-as '<party-id>'
 ```
 
 It takes the same command flags as `prepare` — `--template`, `--choice`,
@@ -197,7 +197,7 @@ A submission that fails never becomes a transaction, so it has no update id and
 instead:
 
 ```bash
-dpm trace --command-id <command-id> --submitter <url> --act-as '<party-id>'
+dpm trace --command-id <command-id> --ledger-url <url> --act-as '<party-id>'
 dpm trace --completion-file completion.json
 ```
 
@@ -244,13 +244,13 @@ Five shapes, all of which answer "why do these two differ":
 ```bash
 # two committed transactions
 dpm trace compare a.trace.json b.trace.json
-dpm trace compare <update-id-a> <update-id-b> --submitter <url> --read-as '<party>'
+dpm trace compare <update-id-a> <update-id-b> --ledger-url <url> --read-as '<party>'
 
 # a prepared command against what actually committed
 dpm trace compare --prepared prepared.json --update trace.json
 
 # a prepared command against a failure
-dpm trace compare --prepared prepared.json --command-id <id> --submitter <url> --act-as '<party>'
+dpm trace compare --prepared prepared.json --command-id <id> --ledger-url <url> --act-as '<party>'
 dpm trace compare --prepared prepared.json --completion-file completion.json
 ```
 
@@ -444,5 +444,5 @@ dpm trace test --integration itests --parties Alice@1,Bob@2 \
   boot mode. The path travels in the environment lit gives the test commands,
   never in the RUN line, so a path that contains text lit substitutes, such as
   `%alice`, arrives unchanged. Pass it to every command that talks to a
-  participant, next to `--submitter`:
-  `%dpm submit --submitter %ledger2 %auth2 ...`.
+  participant, next to `--ledger-url`:
+  `%dpm submit --ledger-url %ledger2 %auth2 ...`.

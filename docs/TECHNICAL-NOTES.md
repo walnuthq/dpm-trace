@@ -16,12 +16,14 @@ cannot be mistaken for a global record later.
 
 ## Participant Endpoints
 
-`--submitter`, `--participant-url` and `--ledger-url` are the same flag: the
-JSON Ledger API base URL. `--submitter` is the spelling the proposal and the
-original CLI use, so it is the one to prefer in documentation, even though it
-names a URL rather than a submitting party.
+`--ledger-url` is the JSON Ledger API base URL, the same name `dpm trace test`,
+the `ledgerUrl` config key and `DPM_TRACE_LEDGER_URL` use. `--submitter` and
+`--participant-url` are deprecated aliases: still accepted, with a warning on
+stderr. `--submitter` came from the proposal, but it names a URL, not a
+submitting party.
 
-Bearer tokens come from `--token`, `--token-file` (alias `--access-token-file`),
+Bearer tokens come from `--token`, `--token-file` (deprecated alias
+`--access-token-file`),
 or the environment as `DPM_TRACE_TOKEN` / `DPM_TRACE_TOKEN_FILE`. Prefer a file
 or the environment over an argument, which leaks into shell history and the
 process list.

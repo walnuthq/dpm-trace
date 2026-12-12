@@ -19,7 +19,7 @@ import (
 // and the artifact must never be presented as a committed transaction.
 func runPrepare(args []string) int {
 	if wantsHelp(args) {
-		commandHelp(os.Stdout, "dpm trace prepare --submitter <url> --act-as <party> --template <id> [flags]", "Prepare a command without committing it.", prepareFlags, "")
+		commandHelp(os.Stdout, "dpm trace prepare --ledger-url <url> --act-as <party> --template <id> [flags]", "Prepare a command without committing it.", prepareFlags, "")
 		return 0
 	}
 	opts, spec, rc := parseSubmissionFlags("prepare", args)
@@ -39,7 +39,7 @@ func runPrepare(args []string) int {
 	}
 	readAs := excludeParties(ledger.ParseParties(append(opts.readAs, opts.party...)), actAs)
 	if opts.ledgerURL == "" {
-		fmt.Fprintln(os.Stderr, "error: --submitter/--participant-url/--ledger-url is required")
+		fmt.Fprintln(os.Stderr, "error: --ledger-url is required")
 		return 1
 	}
 
@@ -197,7 +197,8 @@ func parseSubmissionFlags(name string, args []string) (submissionOpts, ledger.Co
 			i++
 		}
 		switch arg {
-		case "--submitter", "--participant-url", "--ledger-url":
+		case "--ledger-url", "--submitter", "--participant-url":
+			warnDeprecated(arg)
 			opts.ledgerURL = value
 		case "--act-as", "--read-as", "--party":
 			party, ok := partyFlag(arg, value)
@@ -215,6 +216,7 @@ func parseSubmissionFlags(name string, args []string) (submissionOpts, ledger.Co
 		case "--token":
 			opts.token = value
 		case "--token-file", "--access-token-file":
+			warnDeprecated(arg)
 			opts.tokenFile = value
 		case "--config":
 			opts.configPath = value

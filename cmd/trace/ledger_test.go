@@ -68,7 +68,7 @@ func TestTraceAgainstAParticipant(t *testing.T) {
 	})
 
 	stdout, stderr, code := capture(t, func() int {
-		return runTrace([]string{"1220abcdef", "--submitter", stub.url(), "--read-as", "Issuer", "--color", "never"})
+		return runTrace([]string{"1220abcdef", "--ledger-url", stub.url(), "--read-as", "Issuer", "--color", "never"})
 	})
 	if code != 0 {
 		t.Fatalf("exit %d, stderr: %s", code, stderr)
@@ -94,7 +94,7 @@ func TestTraceExportAndPrintJSON(t *testing.T) {
 
 	exported := filepath.Join(dir, "trace.json")
 	_, stderr, code := capture(t, func() int {
-		return runTrace([]string{"1220abcdef", "--submitter", stub.url(), "--read-as", "Issuer",
+		return runTrace([]string{"1220abcdef", "--ledger-url", stub.url(), "--read-as", "Issuer",
 			"--export", exported, "--color", "never"})
 	})
 	if code != 0 {
@@ -114,7 +114,7 @@ func TestTraceExportAndPrintJSON(t *testing.T) {
 
 	notWritten := filepath.Join(dir, "skipped.json")
 	stdout, _, code := capture(t, func() int {
-		return runTrace([]string{"1220abcdef", "--submitter", stub.url(), "--read-as", "Issuer",
+		return runTrace([]string{"1220abcdef", "--ledger-url", stub.url(), "--read-as", "Issuer",
 			"--print-json", "--export", notWritten})
 	})
 	if code != 0 {
@@ -139,7 +139,7 @@ func TestTraceReportsAnHTTPError(t *testing.T) {
 	})
 
 	_, stderr, code := capture(t, func() int {
-		return runTrace([]string{"1220abcdef", "--submitter", stub.url(), "--read-as", "Issuer", "--color", "never"})
+		return runTrace([]string{"1220abcdef", "--ledger-url", stub.url(), "--read-as", "Issuer", "--color", "never"})
 	})
 	if code == 0 {
 		t.Fatal("exit 0 for an HTTP 400")
@@ -167,7 +167,7 @@ func TestTraceRetriesTransientFailures(t *testing.T) {
 	})
 
 	stdout, stderr, code := capture(t, func() int {
-		return runTrace([]string{"1220abcdef", "--submitter", stub.url(), "--read-as", "Issuer", "--color", "never"})
+		return runTrace([]string{"1220abcdef", "--ledger-url", stub.url(), "--read-as", "Issuer", "--color", "never"})
 	})
 	if code != 0 {
 		t.Fatalf("exit %d after a retryable failure, stderr: %s", code, stderr)
@@ -189,7 +189,7 @@ func TestSubmitPrintsTheUpdateID(t *testing.T) {
 
 	stdout, stderr, code := capture(t, func() int {
 		return runSubmit([]string{
-			"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			"--ledger-url", stub.url(), "--act-as", "Alice::1220aa",
 			"--template", "#pkg:Asset:Asset",
 			"--arg", "issuer=Alice::1220aa", "--arg", "quantity=100",
 		})
@@ -214,7 +214,7 @@ func TestSubmitAllowFailEmitsCompletionJSON(t *testing.T) {
 
 	stdout, _, _ := capture(t, func() int {
 		return runSubmit([]string{
-			"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			"--ledger-url", stub.url(), "--act-as", "Alice::1220aa",
 			"--template", "#pkg:Asset:Asset", "--choice", "Withdraw",
 			"--contract-id", "00abc", "--arg", "amount=500",
 			"--allow-fail", "--print-json",
@@ -240,7 +240,7 @@ func TestPrepareExportsAnArtifact(t *testing.T) {
 
 	_, stderr, code := capture(t, func() int {
 		return runPrepare([]string{
-			"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			"--ledger-url", stub.url(), "--act-as", "Alice::1220aa",
 			"--template", "#pkg:Asset:Asset", "--arg", "quantity=1",
 			"--export", exported,
 		})
@@ -280,7 +280,7 @@ func TestPrepareRejectionRendersLikeSubmit(t *testing.T) {
 
 	stdout, stderr, code := capture(t, func() int {
 		return runPrepare([]string{
-			"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			"--ledger-url", stub.url(), "--act-as", "Alice::1220aa",
 			"--commands", writeCommandFile(t, dir),
 			"--daml-yaml", filepath.Join(dir, "daml.yaml"),
 			"--export", exported, "--color", "never",
@@ -333,7 +333,7 @@ func TestCompareFetchesBothUpdates(t *testing.T) {
 
 	stdout, stderr, code := capture(t, func() int {
 		return runCompare([]string{"1220aaa", "1220bbb",
-			"--submitter", stub.url(), "--read-as", "Issuer", "--color", "never"})
+			"--ledger-url", stub.url(), "--read-as", "Issuer", "--color", "never"})
 	})
 	if code != 0 {
 		t.Fatalf("exit %d, stderr: %s", code, stderr)
@@ -356,7 +356,7 @@ func TestTraceByCommandID(t *testing.T) {
 
 	stdout, stderr, code := capture(t, func() int {
 		return runTrace([]string{"--command-id", "cmd-1",
-			"--submitter", stub.url(), "--act-as", "Alice::1220aa", "--color", "never"})
+			"--ledger-url", stub.url(), "--act-as", "Alice::1220aa", "--color", "never"})
 	})
 	if code != 0 {
 		t.Fatalf("exit %d, stderr: %s", code, stderr)
@@ -389,7 +389,7 @@ func TestAuthErrorsHintAtTheCause(t *testing.T) {
 			ledger.SubmitAndWaitPath:         refuse(status),
 			ledger.CompletionsPath:           refuse(status),
 		})
-		auth := []string{"--submitter", stub.url(), "--token", token, "--color", "never"}
+		auth := []string{"--ledger-url", stub.url(), "--token", token, "--color", "never"}
 		submission := append(append([]string{}, auth...), append([]string{"--act-as", "Alice::1220aa", "--read-as", "Bob::1220bb"}, create...)...)
 		actAndRead := `check that user "limited" exists on this participant and has CanActAs for Alice::1220aa and CanReadAs (or CanActAs) for Bob::1220bb`
 		readAlice := `check that user "limited" exists on this participant and has CanReadAs (or CanActAs) for Alice::1220aa`
@@ -412,7 +412,7 @@ func TestAuthErrorsHintAtTheCause(t *testing.T) {
 			{"submit --allow-fail", func() int { return runSubmit(append(submission, "--allow-fail")) }, "✗ submission failed  " + code, expired, actAndRead},
 			{"submit --allow-fail --print-json", func() int { return runSubmit(append(submission, "--allow-fail", "--print-json")) }, "", expired, actAndRead},
 			{"submit without a token", func() int {
-				return runSubmit(append([]string{"--submitter", stub.url(), "--act-as", "Alice::1220aa", "--color", "never"}, create...))
+				return runSubmit(append([]string{"--ledger-url", stub.url(), "--act-as", "Alice::1220aa", "--color", "never"}, create...))
 			}, "✗ submission failed  " + code, "the participant requires a token", `check that the token's user exists on this participant and has CanActAs for Alice::1220aa`},
 		} {
 			t.Run(fmt.Sprintf("%d/%s", status, tc.name), func(t *testing.T) {
@@ -465,7 +465,7 @@ func TestAuthErrorNamesTheExportNotWritten(t *testing.T) {
 
 	for _, path := range []string{stale, filepath.Join(dir, "new.json")} {
 		stdout, stderr, code := capture(t, func() int {
-			return runSubmit([]string{"--submitter", stub.url(), "--act-as", "Alice::1220aa",
+			return runSubmit([]string{"--ledger-url", stub.url(), "--act-as", "Alice::1220aa",
 				"--template", "#pkg:Asset:Asset", "--arg", "quantity=1", "--export", path, "--color", "never"})
 		})
 		if code != 1 {
