@@ -173,8 +173,17 @@ func EventTitle(ev *model.Event, color Color) string {
 		color.Apply(EventTarget(ev), "bold")
 }
 
-// EventTarget is the template, with the choice appended when there is one.
+// EventTarget is the template, with the choice appended when there is one. An
+// interface choice is named by its interface, where the choice is declared.
 func EventTarget(ev *model.Event) string {
+	if ev.Interface != "" && ev.Choice != "" {
+		return ShortTemplate(ev.Interface) + "." + ev.Choice
+	}
+	return TemplateTarget(ev)
+}
+
+// TemplateTarget is the template, with the choice appended when there is one.
+func TemplateTarget(ev *model.Event) string {
 	template := ShortTemplate(ev.Template)
 	if template == "" {
 		template = "<unknown>"
@@ -189,6 +198,10 @@ func EventTarget(ev *model.Event) string {
 // Ports event_detail_lines.
 func EventDetailLines(ev *model.Event, color Color, ctx *Context, index *source.Index) []string {
 	var lines []string
+	// The title names the interface; this keeps the template that ran.
+	if ev.Interface != "" && ev.Choice != "" {
+		lines = append(lines, LabelValue("template", ShortTemplate(ev.Template), color))
+	}
 	// The source line names the file and line only: the entity label already
 	// says which template or choice it is.
 	if index != nil {

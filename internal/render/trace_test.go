@@ -128,3 +128,30 @@ func TestHasSkippedNodeIDs(t *testing.T) {
 		}
 	}
 }
+
+// An interface choice is titled by its interface, where the choice is
+// declared; the template that ran moves to a detail line.
+func TestInterfaceChoiceTitleNamesTheInterface(t *testing.T) {
+	ev := &model.Event{
+		EventID: "0", Kind: model.KindExercise, Choice: "TransferFactory_Transfer",
+		Template:  "p:MiniDemo.Asset:AssetTransferFactory",
+		Interface: "q:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+	}
+	if got, want := EventTarget(ev), "Splice.Api.Token.TransferInstructionV2:TransferFactory.TransferFactory_Transfer"; got != want {
+		t.Errorf("target = %q, want %q", got, want)
+	}
+	lines := EventDetailLines(ev, Color{}, NewContext(&model.Trace{}), nil)
+	if len(lines) == 0 || !strings.Contains(lines[0], "template: MiniDemo.Asset:AssetTransferFactory") {
+		t.Errorf("first detail line = %q", lines)
+	}
+
+	ev.Interface = ""
+	if got, want := EventTarget(ev), "MiniDemo.Asset:AssetTransferFactory.TransferFactory_Transfer"; got != want {
+		t.Errorf("template choice target = %q, want %q", got, want)
+	}
+	for _, line := range EventDetailLines(ev, Color{}, NewContext(&model.Trace{}), nil) {
+		if strings.Contains(line, "template:") {
+			t.Errorf("template choice has a template line: %q", line)
+		}
+	}
+}

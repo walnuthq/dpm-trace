@@ -30,10 +30,11 @@ type Filter struct {
 // milestone's requirement; kind and package are here because they are the two
 // questions the others cannot express ("show me the archives", "show me
 // everything from this package"), and synchronizer because a reassignment's
-// two ends are not addressable by any of the others.
+// two ends are not addressable by any of the others. interface finds the
+// interface choices, which the tree titles by interface rather than template.
 var filterFields = []string{
 	"template", "choice", "party", "contract", "kind", "package", "id", "payload",
-	"synchronizer",
+	"synchronizer", "interface",
 }
 
 // ParseFilter reads `filter <field> <value>` or `filter <value>`.
@@ -74,6 +75,8 @@ func (f Filter) Matches(ev *model.Event) bool {
 		return containsFold(ev.Template, needle) || containsFold(render.ShortTemplate(ev.Template), needle)
 	case "choice":
 		return containsFold(ev.Choice, needle)
+	case "interface":
+		return containsFold(ev.Interface, needle)
 	case "party":
 		// Submitter is the acting party of a reassignment, which carries none
 		// of the other four lists.
@@ -100,6 +103,7 @@ func (f Filter) Matches(ev *model.Event) bool {
 	return containsFold(ev.Template, needle) ||
 		containsFold(render.ShortTemplate(ev.Template), needle) ||
 		containsFold(ev.Choice, needle) ||
+		containsFold(ev.Interface, needle) ||
 		containsFold(ev.ContractID, needle) ||
 		containsFold(ev.Kind, needle) ||
 		containsFold(ev.EventID, needle) ||

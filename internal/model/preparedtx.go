@@ -27,6 +27,7 @@ type PreparedNode struct {
 	ID              string
 	Kind            string
 	Template        string
+	Interface       string
 	ContractID      string
 	Choice          string
 	Consuming       bool
@@ -306,6 +307,10 @@ func decodeExercise(data []byte) (*PreparedNode, error) {
 			node.Stakeholders = append(node.Stakeholders, string(f.Bytes))
 		case 7:
 			node.ActingParties = append(node.ActingParties, string(f.Bytes))
+		case 8:
+			if node.Interface, err = decodeIdentifier(f.Bytes); err != nil {
+				return nil, err
+			}
 		case 9:
 			node.Choice = string(f.Bytes)
 		case 10:
@@ -755,6 +760,7 @@ func (n *PreparedNode) event(witnesses, children []string) *Event {
 	case KindExercise:
 		consuming := n.Consuming
 		event.Choice = n.Choice
+		event.Interface = n.Interface
 		event.Consuming = &consuming
 		event.ActingParties = n.ActingParties
 		event.Argument = n.Argument

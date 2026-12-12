@@ -217,6 +217,9 @@ func (s *Stepper) ShowCurrent() {
 		color.Apply(strings.ToUpper(ev.Kind), render.EventColor(ev.Kind), "bold"),
 		color.Apply(ev.EventID, "gray"))
 	fmt.Fprintln(s.out, render.LabelValue("template", orDash(ev.Template), color))
+	if ev.Interface != "" {
+		fmt.Fprintln(s.out, render.LabelValue("interface", ev.Interface, color))
+	}
 	if loc := s.location(ev); loc != nil {
 		fmt.Fprintln(s.out, render.LabelValue("source",
 			fmt.Sprintf("%s  (%s)", s.SourceIndex.FormatLocation(*loc), loc.Label), color))
@@ -312,6 +315,9 @@ func (s *Stepper) StepVariables(ev *model.Event, ctx *render.Context) (map[strin
 	set("kind", ev.Kind)
 	if ev.Template != "" {
 		set("template", ev.Template)
+	}
+	if ev.Interface != "" {
+		set("interface", ev.Interface)
 	}
 	if ev.ContractID != "" {
 		// Shortened, as the tree and the step view show it: a full id is 130

@@ -26,6 +26,7 @@ type CompareRow struct {
 	EventID             string
 	Kind                string
 	Template            string
+	Interface           string
 	Choice              string
 	ContractID          string // the full id, or "-" when absent; views shorten it
 	Value               any
@@ -119,6 +120,7 @@ func EventCompareRow(ev *Event, eventsByID map[string]*Event) CompareRow {
 		EventID:             ev.EventID,
 		Kind:                ev.Kind,
 		Template:            ev.Template,
+		Interface:           ev.Interface,
 		Choice:              ev.Choice,
 		ContractID:          orDash(ev.ContractID),
 		Signatories:         ev.Signatories,
@@ -219,6 +221,7 @@ func (r CompareRow) json() map[string]any {
 		"eventId":             r.EventID,
 		"kind":                r.Kind,
 		"template":            nilIfBlank(r.Template),
+		"interface":           nilIfBlank(r.Interface),
 		"choice":              nilIfBlank(r.Choice),
 		"contractId":          r.ContractID,
 		"value":               r.Value,

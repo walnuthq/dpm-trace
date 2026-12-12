@@ -1,0 +1,215 @@
+{
+  "update": {
+    "Transaction": {
+      "value": {
+        "updateId": "1220801917036c793aed3cd892bba6a7bff688ba7db07baefb9e1b2e0a6f99f879c7",
+        "commandId": "417e965d-f2d2-41a2-a2e6-86417758168a",
+        "workflowId": "",
+        "effectiveAt": "2026-12-09T23:38:49.044331Z",
+        "events": [
+          {
+            "ExercisedEvent": {
+              "offset": 28,
+              "nodeId": 0,
+              "contractId": "00b36c03b29a53754dfdbcf3611b35ca192da6f9b83c33f496742035f48337f0b7ca121220c43a26346c511768e21d4a985a8d1f86aea67f2cf51f0ea7b754ec1754c4e1b9",
+              "templateId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferFactory",
+              "interfaceId": "29317e3b7b165d2bbf16721bcca0ec4869e53eddb2738bddf790d61af28e0099:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+              "choice": "TransferFactory_Transfer",
+              "choiceArgument": {
+                "transfer": {
+                  "sender": {
+                    "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "provider": null,
+                    "id": ""
+                  },
+                  "receiver": {
+                    "owner": "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "provider": null,
+                    "id": ""
+                  },
+                  "amount": "42.0000000000",
+                  "instrumentId": {
+                    "admin": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "id": "GOLD"
+                  },
+                  "requestedAt": "2026-12-09T23:38:49.022923Z",
+                  "executeBefore": "2026-12-10T23:38:49.022923Z",
+                  "inputHoldingCids": [
+                    "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+                  ],
+                  "meta": {
+                    "values": {}
+                  }
+                },
+                "actors": [
+                  "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+                ],
+                "extraArgs": {
+                  "context": {
+                    "values": {}
+                  },
+                  "meta": {
+                    "values": {}
+                  }
+                }
+              },
+              "actingParties": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "consuming": false,
+              "witnessParties": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "lastDescendantNodeId": 4,
+              "exerciseResult": {
+                "output": {
+                  "tag": "TransferInstructionResult_Pending",
+                  "value": {
+                    "transferInstructionCid": "001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc413074edca121220dae5604c05b25af4a18ab6c4508a43c6bac5f92e11bf2def0c7dfad9785c2392"
+                  }
+                },
+                "senderChangeCids": [],
+                "meta": {
+                  "values": {}
+                }
+              },
+              "packageName": "canton-mini-demo-h3c507af1f40c",
+              "implementedInterfaces": [],
+              "acsDelta": false
+            }
+          },
+          {
+            "ExercisedEvent": {
+              "offset": 28,
+              "nodeId": 2,
+              "contractId": "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57",
+              "templateId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+              "interfaceId": null,
+              "choice": "Archive",
+              "choiceArgument": {},
+              "actingParties": [
+                "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "consuming": true,
+              "witnessParties": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "lastDescendantNodeId": 2,
+              "exerciseResult": {},
+              "packageName": "canton-mini-demo-h3c507af1f40c",
+              "implementedInterfaces": [],
+              "acsDelta": true
+            }
+          },
+          {
+            "CreatedEvent": {
+              "offset": 28,
+              "nodeId": 3,
+              "contractId": "00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e83eca12122056b3064f9ad9b708d58ea21a8ab7d9818a3d85041a222e253308317228c34059",
+              "templateId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+              "contractKey": {
+                "_1": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                "_2": "GOLD"
+              },
+              "contractKeyHash": "16f71n8aH+UZpPRooOANf9QPmbLbuorebtOSYBUU4+I=",
+              "createArgument": {
+                "issuer": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                "name": "GOLD",
+                "amount": "42.0000000000",
+                "lock": {
+                  "holders": [
+                    "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+                  ],
+                  "expiresAt": "2026-12-10T23:38:49.022923Z",
+                  "expiresAfter": null,
+                  "context": "transfer to bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+                }
+              },
+              "createdEventBlob": "",
+              "interfaceViews": [],
+              "witnessParties": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "signatories": [
+                "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "observers": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "createdAt": "2026-12-09T23:38:49.044331Z",
+              "packageName": "canton-mini-demo-h3c507af1f40c",
+              "representativePackageId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c",
+              "acsDelta": true
+            }
+          },
+          {
+            "CreatedEvent": {
+              "offset": 28,
+              "nodeId": 4,
+              "contractId": "001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc413074edca121220dae5604c05b25af4a18ab6c4508a43c6bac5f92e11bf2def0c7dfad9785c2392",
+              "templateId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferInstruction",
+              "contractKey": null,
+              "contractKeyHash": "",
+              "createArgument": {
+                "issuer": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                "transfer": {
+                  "sender": {
+                    "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "provider": null,
+                    "id": ""
+                  },
+                  "receiver": {
+                    "owner": "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "provider": null,
+                    "id": ""
+                  },
+                  "amount": "42.0000000000",
+                  "instrumentId": {
+                    "admin": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                    "id": "GOLD"
+                  },
+                  "requestedAt": "2026-12-09T23:38:49.022923Z",
+                  "executeBefore": "2026-12-10T23:38:49.022923Z",
+                  "inputHoldingCids": [
+                    "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+                  ],
+                  "meta": {
+                    "values": {}
+                  }
+                },
+                "lockedHoldingCid": "00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e83eca12122056b3064f9ad9b708d58ea21a8ab7d9818a3d85041a222e253308317228c34059"
+              },
+              "createdEventBlob": "",
+              "interfaceViews": [],
+              "witnessParties": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "signatories": [
+                "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "observers": [
+                "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+                "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+              ],
+              "createdAt": "2026-12-09T23:38:49.044331Z",
+              "packageName": "canton-mini-demo-h3c507af1f40c",
+              "representativePackageId": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c",
+              "acsDelta": true
+            }
+          }
+        ],
+        "offset": 28,
+        "synchronizerId": "synchronizer-1::1220e36aa298fe4dc54d83e224fa947ea3a9fe57a34e8f56ded4d3fb4a54b834c996",
+        "traceContext": {
+          "traceparent": "00-2827d1e56f06e78515b92e0a7074971e-6bd556d4ffeeb878-03",
+          "tracestate": null
+        },
+        "recordTime": "2026-12-09T23:38:49.081579Z",
+        "externalTransactionHash": null,
+        "paidTrafficCost": 0,
+        "transactionHash": null
+      }
+    }
+  }
+}

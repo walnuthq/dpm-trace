@@ -32,6 +32,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
           "choice": null,
           "contractId": "00aabbcc001122334455667788990011aabbcc001122334455667788990011aa",
           "eventId": "#1:0",
+          "interface": null,
           "kind": "create",
           "observers": [],
           "reassignmentCounter": null,
@@ -64,6 +65,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
               "choice": null,
               "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990022dd",
               "eventId": "#2:1",
+              "interface": null,
               "kind": "create",
               "observers": [],
               "reassignmentCounter": null,
@@ -86,6 +88,7 @@ $ dpm trace compare tests/fixtures/compare/trace-a.json tests/fixtures/compare/t
           "choice": "Transfer",
           "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990011cc",
           "eventId": "#2:0",
+          "interface": null,
           "kind": "exercise",
           "observers": [
             "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"

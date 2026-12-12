@@ -8,6 +8,7 @@ type Event struct {
 	EventID       string
 	Kind          string
 	Template      string
+	Interface     string // set when the choice is an interface choice
 	ContractID    string
 	Choice        string
 	Consuming     *bool

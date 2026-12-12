@@ -36,6 +36,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
             "choice": null,
             "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990022dd",
             "eventId": "#2:1",
+            "interface": null,
             "kind": "create",
             "observers": [],
             "reassignmentCounter": null,
@@ -58,6 +59,7 @@ $ dpm trace compare --prepared tests/fixtures/compare/prepared.json --update tes
         "choice": "Transfer",
         "contractId": "00ccddee001122334455667788990011ccddee001122334455667788990011cc",
         "eventId": "#2:0",
+        "interface": null,
         "kind": "exercise",
         "observers": [
           "Bob::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000002"

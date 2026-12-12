@@ -51,6 +51,9 @@ CASES: dict[str, list[str]] = {
     "open-trace-b-json": ["open", "tests/fixtures/compare/trace-b.json", "--print-json"],
     # Node 1 is absent, as a fetch is: the note under the tree explains the skipped id.
     "open-skipped-ids": ["open", "tests/fixtures/skipped-ids.trace.json", "--color", "never"],
+    # An interface choice, captured from a real Canton: the title names the
+    # interface and a template line keeps the template that ran.
+    "open-interface-choice": ["open", "tests/fixtures/interface-choice.trace.json", "--color", "never"],
 
     # ── trace: reassignment rendering ────────────────────────────────────────
     # Captured from a real two-synchronizer Canton, not hand-written.

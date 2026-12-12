@@ -1,0 +1,254 @@
+{
+  "createdAt": "2026-12-09T23:52:33.171400Z",
+  "kind": "committed-update",
+  "packages": {
+    "available": false,
+    "darPaths": [],
+    "debugInfoPaths": [],
+    "missingDarPaths": [],
+    "missingDebugInfoPaths": [],
+    "packageIds": [
+      "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c"
+    ],
+    "status": "package ids captured; package/source metadata must be supplied by local project or registry"
+  },
+  "participant": {
+    "ledgerUrl": "http://localhost:17576",
+    "readAs": [
+      "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+    ],
+    "scanUrl": null
+  },
+  "privacy": {
+    "missingPrivateDataPolicy": "private data outside this participant projection is not present in the artifact",
+    "readAs": [
+      "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+    ],
+    "scope": "Authorized participant projection. Private data outside these party rights is not available."
+  },
+  "schema": "dpm-trace/trace-artifact/v0",
+  "trace": {
+    "eventsById": {
+      "0": {
+        "actingParties": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "argument": {
+          "actors": [
+            "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+          ],
+          "extraArgs": {
+            "context": {
+              "values": {}
+            },
+            "meta": {
+              "values": {}
+            }
+          },
+          "transfer": {
+            "amount": "42.0000000000",
+            "executeBefore": "2026-12-10T23:38:49.022923Z",
+            "inputHoldingCids": [
+              "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+            ],
+            "instrumentId": {
+              "admin": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "id": "GOLD"
+            },
+            "meta": {
+              "values": {}
+            },
+            "receiver": {
+              "id": "",
+              "owner": "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "provider": null
+            },
+            "requestedAt": "2026-12-09T23:38:49.022923Z",
+            "sender": {
+              "id": "",
+              "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "provider": null
+            }
+          }
+        },
+        "childEventIds": [
+          "2",
+          "3",
+          "4"
+        ],
+        "choice": "TransferFactory_Transfer",
+        "consuming": false,
+        "contractId": "00b36c03b29a53754dfdbcf3611b35ca192da6f9b83c33f496742035f48337f0b7ca121220c43a26346c511768e21d4a985a8d1f86aea67f2cf51f0ea7b754ec1754c4e1b9",
+        "eventId": "0",
+        "interface": "29317e3b7b165d2bbf16721bcca0ec4869e53eddb2738bddf790d61af28e0099:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+        "kind": "exercise",
+        "observers": [],
+        "payload": null,
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": {
+          "meta": {
+            "values": {}
+          },
+          "output": {
+            "tag": "TransferInstructionResult_Pending",
+            "value": {
+              "transferInstructionCid": "001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc413074edca121220dae5604c05b25af4a18ab6c4508a43c6bac5f92e11bf2def0c7dfad9785c2392"
+            }
+          },
+          "senderChangeCids": []
+        },
+        "signatories": [],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferFactory",
+        "witnesses": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ]
+      },
+      "2": {
+        "actingParties": [
+          "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "argument": {},
+        "childEventIds": [],
+        "choice": "Archive",
+        "consuming": true,
+        "contractId": "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57",
+        "eventId": "2",
+        "interface": null,
+        "kind": "exercise",
+        "observers": [],
+        "payload": null,
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": {},
+        "signatories": [],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+        "witnesses": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ]
+      },
+      "3": {
+        "actingParties": [],
+        "argument": null,
+        "childEventIds": [],
+        "choice": null,
+        "consuming": null,
+        "contractId": "00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e83eca12122056b3064f9ad9b708d58ea21a8ab7d9818a3d85041a222e253308317228c34059",
+        "eventId": "3",
+        "interface": null,
+        "kind": "create",
+        "observers": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "payload": {
+          "amount": "42.0000000000",
+          "issuer": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+          "lock": {
+            "context": "transfer to bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+            "expiresAfter": null,
+            "expiresAt": "2026-12-10T23:38:49.022923Z",
+            "holders": [
+              "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+            ]
+          },
+          "name": "GOLD",
+          "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        },
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": null,
+        "signatories": [
+          "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:Asset",
+        "witnesses": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ]
+      },
+      "4": {
+        "actingParties": [],
+        "argument": null,
+        "childEventIds": [],
+        "choice": null,
+        "consuming": null,
+        "contractId": "001fe72a0215237da2469d4e391e437d918436458d2021d4480d3815fc413074edca121220dae5604c05b25af4a18ab6c4508a43c6bac5f92e11bf2def0c7dfad9785c2392",
+        "eventId": "4",
+        "interface": null,
+        "kind": "create",
+        "observers": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+          "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "payload": {
+          "issuer": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+          "lockedHoldingCid": "00d1c44753ce11d1d0c5dd29cad97e71f6009cd8d980500de5f63474254354e83eca12122056b3064f9ad9b708d58ea21a8ab7d9818a3d85041a222e253308317228c34059",
+          "transfer": {
+            "amount": "42.0000000000",
+            "executeBefore": "2026-12-10T23:38:49.022923Z",
+            "inputHoldingCids": [
+              "006787eab8843b98b2407eb792fa8b272d9f27cddf8617c930db0c4b234f6f134dca1212206102a39936c75cf7e81b440028c01ee7d517c5c2e05f2c457f7afd2068746a57"
+            ],
+            "instrumentId": {
+              "admin": "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "id": "GOLD"
+            },
+            "meta": {
+              "values": {}
+            },
+            "receiver": {
+              "id": "",
+              "owner": "bob-4f1df03a::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "provider": null
+            },
+            "requestedAt": "2026-12-09T23:38:49.022923Z",
+            "sender": {
+              "id": "",
+              "owner": "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb",
+              "provider": null
+            }
+          }
+        },
+        "reassignmentCounter": null,
+        "reassignmentId": null,
+        "result": null,
+        "signatories": [
+          "issuer-d4d95138::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ],
+        "sourceSynchronizer": null,
+        "submitter": null,
+        "targetSynchronizer": null,
+        "template": "54c547270ece63da0ac6b2350e1548bd200b6371638b0fc37539e8c360fbb12c:MiniDemo.Asset:AssetTransferInstruction",
+        "witnesses": [
+          "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+        ]
+      }
+    },
+    "offset": "28",
+    "projection": {
+      "notGlobal": true,
+      "note": "Authorized participant projection. Private data outside these party rights is not available.",
+      "participantScoped": true,
+      "readAs": [
+        "alice-9b3970be::122078061397ebd71465f8cf5476a06d0bf630caf09b5091be738e5e2f9fdb7b15cb"
+      ],
+      "source": "ledger-json-api"
+    },
+    "recordTime": "2026-12-09T23:38:49.081579Z",
+    "rootEventIds": [
+      "0"
+    ],
+    "source": "ledger-json-api",
+    "sourceUrl": "http://localhost:17576/v2/updates/update-by-id",
+    "synchronizerId": "synchronizer-1::1220e36aa298fe4dc54d83e224fa947ea3a9fe57a34e8f56ded4d3fb4a54b834c996",
+    "updateId": "1220801917036c793aed3cd892bba6a7bff688ba7db07baefb9e1b2e0a6f99f879c7"
+  }
+}

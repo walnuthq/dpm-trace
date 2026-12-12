@@ -208,6 +208,7 @@ func NormalizeEvent(eventID string, raw *Object) *Event {
 		EventID:             resolvedID,
 		Kind:                kind,
 		Template:            templateName(field("template_id", "templateId")),
+		Interface:           templateName(field("interface_id", "interfaceId")),
 		ContractID:          toString(field("contract_id", "contractId")),
 		Choice:              toString(field("choice")),
 		Consuming:           asBool(field("consuming")),
