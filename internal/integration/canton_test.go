@@ -89,3 +89,21 @@ func TestBootstrapTextConnectsAndPlacesParties(t *testing.T) {
 		t.Error("the readiness wait must precede the DAR upload")
 	}
 }
+
+func TestJavaRuntimeErrorRefusesOracleJDK(t *testing.T) {
+	oracle := "Property settings:\n    java.runtime.name = Java(TM) SE Runtime Environment\n    java.vendor = Oracle Corporation\n"
+	err := javaRuntimeError(oracle)
+	if err == nil || !strings.Contains(err.Error(), "OpenJDK") {
+		t.Fatalf("Oracle JDK not refused: %v", err)
+	}
+	for _, settings := range []string{
+		"    java.runtime.name = OpenJDK Runtime Environment\n    java.vendor = Eclipse Adoptium\n",
+		// Oracle's OpenJDK builds share the vendor but not the signing check.
+		"    java.runtime.name = OpenJDK Runtime Environment\n    java.vendor = Oracle Corporation\n",
+		"",
+	} {
+		if err := javaRuntimeError(settings); err != nil {
+			t.Errorf("%q refused: %v", settings, err)
+		}
+	}
+}
