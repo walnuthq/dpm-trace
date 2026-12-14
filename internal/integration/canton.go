@@ -10,8 +10,11 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"strconv"
 	"strings"
+
+	"github.com/walnuthq/dpm-trace/internal/testrunner"
 )
 
 // Placement puts a party on a participant. `Alice,Bob@2` means Alice on
@@ -151,6 +154,38 @@ func BootstrapText(dar string, placements []Placement, participants int) string 
 	}
 	lines = append(lines, `println("=== dpm-trace integration ready ===")`)
 	return strings.Join(lines, "\n") + "\n"
+}
+
+// CheckJavaRuntime refuses an Oracle Java SE runtime. It accepts JCE providers
+// only from signed jars; Canton's jar bundles BouncyCastle unsigned, so every
+// submission would fail with "A security-sensitive error has been received".
+// A JVM that rejects -XshowSettings is let through: only a missing java stops
+// the run here.
+func CheckJavaRuntime(java string) error {
+	path, err := exec.LookPath(java)
+	if err != nil {
+		return fmt.Errorf("cannot find %s to start Canton (Java 17 or newer, an OpenJDK build): %v", java, err)
+	}
+	cmd := exec.Command(path, "-XshowSettings:properties", "-version")
+	cmd.Env = testrunner.ChildEnv(nil)
+	out, _ := cmd.CombinedOutput()
+	return javaRuntimeError(string(out))
+}
+
+func javaRuntimeError(settings string) error {
+	for _, line := range strings.Split(settings, "\n") {
+		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if !ok || strings.TrimSpace(key) != "java.runtime.name" {
+			continue
+		}
+		if name := strings.TrimSpace(value); strings.Contains(name, "Java(TM)") {
+			return fmt.Errorf("java on PATH is an Oracle JDK (%s), which loads only signed JCE providers; "+
+				"Canton's jar is unsigned, so every submission would fail. "+
+				"Put an OpenJDK build (Temurin, Zulu, Homebrew openjdk) first on PATH", name)
+		}
+		return nil
+	}
+	return nil
 }
 
 // ReadTail returns the last n lines of a file, for surfacing a Canton log when

@@ -8,7 +8,7 @@ Do not commit concrete local values from your workspace.
 - DPM, which brings both the Canton jar and the Daml toolchain. Install it with
   `curl https://get.digitalasset.com/install/install.sh | sh`, then
   `dpm install 3.7.1`.
-- Java 17 or newer, to run Canton.
+- Java 17 or newer from an OpenJDK build, to run Canton. Oracle JDK accepts only signed JCE providers and Canton's JAR is unsigned, so every submission fails.
 
 ## Boot
 

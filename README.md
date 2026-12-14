@@ -74,7 +74,7 @@ Otherwise keep using `./dpm-trace`; it is the same binary.
 | --- | --- |
 | Open committed artifacts, read and compare captured files | the binary only |
 | Trace, prepare and submit against a participant | a reachable JSON Ledger API (Canton 3.x) |
-| Build the example DAR and run a local Canton | DPM 1.1 or newer with SDK 3.7.1 (`dpm install 3.7.1`), Java 17 or newer, and access to github.com the first time (the example pulls Splice DARs from Git) |
+| Build the example DAR and run a local Canton | DPM 1.1 or newer with SDK 3.7.1 (`dpm install 3.7.1`), Java 17 or newer from an OpenJDK build (Oracle JDK cannot load Canton's unsigned JAR), and access to github.com the first time (the example pulls Splice DARs from Git) |
 
 ## Usage
 

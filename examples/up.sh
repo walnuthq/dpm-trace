@@ -77,9 +77,12 @@ find_jar() {
 
 check_java() {
   command -v java >/dev/null 2>&1 || die "java not found on PATH (Java 17 or newer is required)"
-  local major
-  major="$(java -version 2>&1 | sed -n 's/.* version "\([0-9]*\).*/\1/p' | head -1)"
+  local version major
+  version="$(java -version 2>&1)"
+  major="$(sed -n 's/.* version "\([0-9]*\).*/\1/p' <<<"$version" | head -1)"
   [[ -n "$major" && "$major" -ge 17 ]] || die "Java 17 or newer is required (found: ${major:-unknown})"
+  # Oracle JDK loads only signed JCE providers; Canton's jar is unsigned.
+  [[ "$version" != *"Java(TM)"* ]] || die "Oracle JDK cannot run Canton's unsigned jar; put an OpenJDK build (Temurin, Zulu, Homebrew openjdk) first on PATH"
 }
 
 party() {

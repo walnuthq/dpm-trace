@@ -136,7 +136,7 @@ func TestRunStopsBootedCantonWhenInterrupted(t *testing.T) {
 	bin := filepath.Join(dir, "bin")
 	os.Mkdir(bin, 0o755)
 	pidFile := filepath.Join(dir, "java.pid")
-	os.WriteFile(filepath.Join(bin, "java"), []byte("#!/bin/sh\necho $$ > \"$JAVA_PID\"\nexec sleep 60\n"), 0o755)
+	os.WriteFile(filepath.Join(bin, "java"), []byte("#!/bin/sh\n[ \"$1\" = -XshowSettings:properties ] && { echo '    java.runtime.name = OpenJDK Runtime Environment' >&2; exit 0; }\necho $$ > \"$JAVA_PID\"\nexec sleep 60\n"), 0o755)
 	t.Setenv("JAVA_PID", pidFile)
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 

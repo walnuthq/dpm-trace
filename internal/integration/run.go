@@ -90,6 +90,9 @@ func Run(stdout, stderr io.Writer, opts Options) (code int, err error) {
 		if cantonJar, err = resolveCantonJar(opts.CantonJar); err != nil {
 			return 2, err
 		}
+		if err := CheckJavaRuntime("java"); err != nil {
+			return 2, err
+		}
 	}
 
 	dar := opts.DAR

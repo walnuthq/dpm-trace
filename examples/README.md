@@ -17,7 +17,7 @@ dpm trace open examples/assign.trace.json
 
 The Daml package behind the first three is in [`asset/`](asset), and the steps
 below rebuild them from it. Reproducing them needs DPM 1.1 or newer with SDK
-3.7.1, Java 17 or newer, and access to github.com: `Asset` implements the Splice
+3.7.1, Java 17 or newer from an OpenJDK build (not Oracle JDK), and access to github.com: `Asset` implements the Splice
 Token Standard `Holding` interface, and its `daml.yaml` pulls the Splice DARs
 from Git, pinned to a commit (see [Git DAR dependencies](#git-dar-dependencies)). Opening the
 committed artifacts above needs neither.
