@@ -55,7 +55,7 @@ jobs:
 
       - name: Boot LocalNet with two validators
         id: localnet
-        uses: peacefulstudio/canton-localnet@dda1ca7741029e5563330750f9137db133afc775 # v0.10.3-1
+        uses: peacefulstudio/canton-localnet@cf7a08e33200d2498ebe3853d5e695bc9d4d0d2b # v0.11.0-1
         with:
           validators: a b
           timeout: 30m
@@ -80,4 +80,4 @@ jobs:
 
       - name: Tear down LocalNet
         if: always() && steps.localnet.outcome != 'skipped'
-        uses: peacefulstudio/canton-localnet/teardown@dda1ca7741029e5563330750f9137db133afc775 # v0.10.3-1
+        uses: peacefulstudio/canton-localnet/teardown@cf7a08e33200d2498ebe3853d5e695bc9d4d0d2b # v0.11.0-1
